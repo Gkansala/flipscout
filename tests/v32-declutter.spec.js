@@ -35,7 +35,7 @@ test.describe('v32 ruthless declutter', () => {
       expect(box.y).toBeLessThan(340);
       expect(box.height).toBeLessThan(180);
     }
-    await expect(page.locator('[data-app-version]')).toHaveText('v42');
+    await expect(page.locator('[data-app-version]')).toHaveText('v43');
   });
 
   test('listings top controls collapse into one compact toolbar row', async ({page}) => {

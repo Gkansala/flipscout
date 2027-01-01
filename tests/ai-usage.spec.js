@@ -55,7 +55,17 @@ test.describe('AI usage savings', () => {
     await page.locator('#thriftTagPrice').fill('25');
     await page.locator('#grabBtn').click();
     const saved = await persistedState(page);
-    const photo = saved.queue[0].photos[0];
+    const photoRef = saved.queue[0].photos[0];
+    expect(photoRef).toMatch(/^idb-photo:/);
+    const photo = await page.evaluate(async (ref) => new Promise((resolve, reject) => {
+      const open = indexedDB.open('flipscout-outbox', 2);
+      open.onerror = () => reject(open.error);
+      open.onsuccess = () => {
+        const req = open.result.transaction('apiPhotos', 'readonly').objectStore('apiPhotos').get('photo:' + ref);
+        req.onerror = () => reject(req.error);
+        req.onsuccess = () => resolve(req.result && req.result.dataUrl);
+      };
+    }), photoRef);
     expect(photo.length).toBeLessThan(220000);
     const thumbDims = await page.evaluate(async (src) => {
       const img = new Image();

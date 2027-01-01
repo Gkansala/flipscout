@@ -45,7 +45,7 @@ async function captureStyle(page, selector) {
 test.describe('v42 dark capture card', () => {
   test('dark Take photo is dark blue card with blue border white icon text', async ({ page }) => {
     await gotoApp(page, { initialStorage: { flipscout_theme_v1: 'dark' } });
-    await expect(page.locator('[data-app-version]')).toHaveText('v42');
+    await expect(page.locator('[data-app-version]')).toHaveText('v43');
     expectDarkBlueCard(await captureStyle(page, '#heroScanLabel'));
 
     await page.locator('#modeClosetBtn').click();

@@ -13,7 +13,7 @@ test.describe('v40 privacy and Claude feedback', () => {
     expect((await request.get('/data/sync/facebook.json')).status()).toBe(404);
     expect((await request.get('/data/sync/poshmark.json')).status()).toBe(404);
     await gotoApp(page);
-    await expect(page.locator('[data-app-version]')).toHaveText('v42');
+    await expect(page.locator('[data-app-version]')).toHaveText('v43');
   });
 
   test('private sync inbox imports updates removals and strips Title prefix', async ({ page }) => {

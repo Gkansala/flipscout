@@ -36,7 +36,7 @@ test.describe('v33 top menu redesign', () => {
     if (page.viewportSize().width <= 500) {
       expect(capture.y).toBeLessThan(140);
     }
-    await expect(page.locator('[data-app-version]')).toHaveText('v42');
+    await expect(page.locator('[data-app-version]')).toHaveText('v43');
   });
 
   test('small secondary mode actions switch panels without menu look', async ({ page }) => {

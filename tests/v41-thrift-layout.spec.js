@@ -45,7 +45,7 @@ function expectLayout(geo, hasNext = true) {
 test.describe('v41 Thrift layout', () => {
   test('Take photo fills space, Next slim, Upload and Barcode side by side', async ({ page }) => {
     await gotoApp(page);
-    await expect(page.locator('[data-app-version]')).toHaveText('v42');
+    await expect(page.locator('[data-app-version]')).toHaveText('v43');
     await expect(page.locator('#heroScanLabel')).toContainText('Take photo');
     await expect(page.locator('#thriftNext')).toContainText('Next in Queue');
     expectLayout(await geometry(page), true);

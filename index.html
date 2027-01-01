@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#000000" />
-  <script>(function(){try{var pref=localStorage.getItem("flipscout_theme_v1")||"system";if(["system","light","dark"].indexOf(pref)<0)pref="system";var dark=pref==="dark"||(pref==="system"&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.dataset.theme=dark?"dark":"light";document.documentElement.dataset.themePref=pref;var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=dark?"#000000":"#ffffff";}catch(e){document.documentElement.dataset.theme="dark";document.documentElement.dataset.themePref="system";}})();</script>
+  <script>(function(){try{var pref=localStorage.getItem("flipscout_theme_v1")||"system";if(["system","light","dark"].indexOf(pref)<0)pref="system";var dark=pref==="dark"||(pref==="system"&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.dataset.theme=dark?"dark":"light";document.documentElement.dataset.themePref=pref;var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=dark?"#04101f":"#eef5ff";}catch(e){document.documentElement.dataset.theme="dark";document.documentElement.dataset.themePref="system";}})();</script>
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="FlipScout" />
@@ -2913,6 +2913,54 @@
     #view-scan.shelf-mode #shelfIntro.has-shelf-scan .capture-primary .capture-title{font-size:16px}
     #view-scan.shelf-mode #shelfIntro.has-shelf-scan .capture-next,
     #view-scan.shelf-mode #shelfIntro.has-shelf-scan .capture-barcode{display:none}
+
+    /* v43 whole app blue theme: Take photo card language everywhere.
+       Dark: deep navy surfaces, blue borders, white text. Light: blue tint. */
+    :root, html[data-theme="dark"]{
+      --bg:#04101f;--surface:#0d1b33;--surface-2:#10243f;--surface-3:#16304f;
+      --border:#1d4e7a;--border-soft:#173a5e;--border-strong:#2f6da8;
+      --text:#ffffff;--text-dim:#d7e6f7;--text-muted:#a9c2de;
+      --accent:#0a84ff;--accent-text:#7cc0ff;--accent-soft:#0a2a4d;--on-accent:#fff;
+      --blue:var(--accent);--blue-soft:#0a2a4d;--blue-border:#2f7fd0;
+      --tabbar-bg:#071426;--input-bg:#0a1d36;--shadow:0 12px 32px rgba(0,20,50,.5);
+      color-scheme:dark;
+    }
+    html[data-theme="light"]{
+      --bg:#eef5ff;--surface:#f7fbff;--surface-2:#e3efff;--surface-3:#cfe2fa;
+      --border:#a9c8ee;--border-soft:#c4daf5;--border-strong:#7aa8dd;
+      --text:#0b1f3a;--text-dim:#24476e;--text-muted:#46688f;
+      --accent:#0866ff;--accent-text:#0050c8;--accent-soft:#dbeafe;--on-accent:#fff;
+      --blue:var(--accent);--blue-soft:#dbeafe;--blue-border:#8db9ef;
+      --tabbar-bg:#e8f2ff;--input-bg:#e3efff;--shadow:0 12px 32px rgba(8,60,130,.16);
+      color-scheme:light;
+    }
+    html,body{background:var(--bg)!important;color:var(--text)}
+    .card,.tools-panel,.activity-panel,.profit-more,.declutter-details,.minimal-card,.queue-card-front,.pro-row,.empty,.auth-card,.settings-version,.alert-card,.check-card,.shelf-status,.tag-price-panel,.score-card{
+      background:var(--surface)!important;border:1px solid var(--border)!important;color:var(--text)!important;
+    }
+    .modal-sheet,.financial-drawer,.auth-gate{background:var(--bg)!important;color:var(--text)}
+    .modal-head{border-bottom:1px solid var(--border-soft)}
+    .input,.select,.textarea,.tag-price-input{background:var(--input-bg)!important;color:var(--text)!important;border:1px solid var(--border)!important}
+    .btn-primary,.btn-grab{background-color:#0d1b33!important;background-image:linear-gradient(145deg,#0a2a4d,#0d1b33)!important;color:#fff!important;border:1px solid var(--accent)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+    html[data-theme="light"] .btn-primary,html[data-theme="light"] .btn-grab{background-color:#0050c8!important;background-image:linear-gradient(145deg,#0866ff,#0050c8)!important;color:#fff!important;border-color:#0050c8!important}
+    .btn-secondary,.btn-discard,.toolbar-btn,.top-icon-btn,.filter-pill,.filter-chip,.theme-seg,.capture-upload,.capture-next,.upload-scan-btn,.shelf-upload{
+      background:var(--surface-2)!important;color:var(--text)!important;border:1px solid var(--border)!important;
+    }
+    .capture-barcode,.barcode-quick,.mode-btn.active,.tab-btn.active,.toolbar-btn[aria-pressed="true"],.toolbar-btn[aria-expanded="true"],.filter-pill.active,.filter-chip.active{
+      background:var(--accent-soft)!important;color:var(--accent-text)!important;border:1px solid var(--blue-border)!important;
+    }
+    .tabbar{background:var(--tabbar-bg)!important;border-top:1px solid var(--border)!important}
+    .toast{background:#0d1b33!important;color:#fff!important;border:1px solid var(--accent)!important}
+    html[data-theme="light"] .toast{background:#0b2a52!important;color:#fff!important}
+    .toast-action{background:var(--accent-soft)!important;color:#fff!important}
+    .more-avatar{background:var(--accent-soft)!important;color:var(--accent-text)!important;border:1px solid var(--blue-border)}
+    .theme-seg button[aria-pressed="true"]{background:var(--surface-3)!important;color:var(--text)!important}
+    .badge,.plat-tag,.route-pill,.routing-pill,.route-badge,.channel-status-chip{background:var(--accent-soft)!important;color:var(--accent-text)!important;border:1px solid var(--blue-border)!important}
+    .prep-sticky-actions,.thumb-actions{background:var(--surface)!important;border-color:var(--border)!important}
+    .skeleton{background:var(--surface-2)}
+    .drawer-section,.kpi,.financial-card,.icon-btn{background:var(--surface)!important;border:1px solid var(--border)!important;color:var(--text)!important}
+    .route-badge small{color:var(--accent-text)!important}
+    .scan-mode-actions .mode-btn.active,.tab-btn.active{border:0!important}
 </style>
 </head>
 <body>
@@ -3425,7 +3473,7 @@
         <div class="pro-actions"><button type="button" class="btn btn-primary" id="saveTemplateBtn">Save template</button><button type="button" class="btn btn-secondary" id="cancelTemplateEditBtn" style="display:none;">Cancel edit</button></div>
       </details>
     </section>
-    <footer class="app-version" aria-label="FlipScout version">FlipScout <strong data-app-version>v42</strong></footer>
+    <footer class="app-version" aria-label="FlipScout version">FlipScout <strong data-app-version>v43</strong></footer>
   </div>
 
 
@@ -3584,7 +3632,7 @@
         }
       }
 
-      var APP_VERSION = 'v42';
+      var APP_VERSION = 'v43';
       var STORAGE_KEY = 'flipscout_state_v1';
       var CHANNEL_GROUPS = [
         { label: 'Local', channels: ['FB Marketplace', 'OfferUp', 'Craigslist', 'Local / Other'] },
@@ -3737,6 +3785,7 @@
       function safeImageUrl(value) {
         var raw = String(value || '').trim();
         if (/(^|\/)data\/sync\//i.test(raw)) return '';
+        if (/^idb-photo:[a-z0-9-]+$/i.test(raw)) return raw;
         if (/^data:image\/(jpeg|jpg|png|webp|gif|svg\+xml);/i.test(raw)) return raw.slice(0, 3000000);
         return safeHttpUrl(raw);
       }
@@ -3811,6 +3860,102 @@
           out[key] = sanitizeForStorage(value[key], stripSecrets);
         });
         return out;
+      }
+
+      // v43 photo storage: embedded data URL photos blew the ~5MB localStorage
+      // quota (74 synced listings, duplicated in guest copy and agent jobs).
+      // Local state now stores only idb-photo refs; bytes live once in
+      // IndexedDB, deduped by content hash. Cloud and backup keep real photos.
+      var photoRefMemory = {};
+      var photoPersistQueue = Promise.resolve(true);
+      function photoRefForDataUrl(dataUrl) {
+        var cached = photoRefMemory[dataUrl];
+        if (cached) return cached;
+        var h1=2166136261,h2=424242,h3=987654321,h4=13579;
+        for (var i=0;i<dataUrl.length;i++) { var c=dataUrl.charCodeAt(i);
+          h1=Math.imul(h1^c,16777619); h2=Math.imul(h2+c,31)^h1;
+          h3=Math.imul(h3^c,2654435761); h4=Math.imul(h4+c,97)^h3;
+        }
+        var ref='idb-photo:'+(h1>>>0).toString(36)+'-'+(h2>>>0).toString(36)+'-'+(h3>>>0).toString(36)+'-'+(h4>>>0).toString(36)+'-'+dataUrl.length.toString(36);
+        photoRefMemory[dataUrl]=ref; photoRefMemory[ref]=dataUrl;
+        return ref;
+      }
+      function isLargePhotoDataUrl(v){ return typeof v==='string' && v.length>2048 && /^data:image\/(jpeg|jpg|png|webp|gif);/i.test(v); }
+      function collectPhotoDataUrls(value,map,seen){
+        if(!value||typeof value!=='object')return map;
+        seen=seen||new WeakSet(); if(seen.has(value))return map; seen.add(value);
+        Object.keys(value).forEach(function(k){ var v=value[k];
+          if(isLargePhotoDataUrl(v)) map[photoRefForDataUrl(v)]=v;
+          else if(v&&typeof v==='object') collectPhotoDataUrls(v,map,seen);
+        });
+        return map;
+      }
+      function replacePhotoDataUrls(value){
+        if(isLargePhotoDataUrl(value)) return photoRefForDataUrl(value);
+        if(Array.isArray(value)) return value.map(replacePhotoDataUrls);
+        if(!value||typeof value!=='object') return value;
+        var out={};
+        Object.keys(value).forEach(function(k){ var v=value[k];
+          out[k]=isLargePhotoDataUrl(v)?photoRefForDataUrl(v):replacePhotoDataUrls(v);
+        });
+        return out;
+      }
+      function persistPhotoDataUrls(map){
+        var refs=Object.keys(map||{});
+        if(!refs.length) return Promise.resolve(true);
+        photoPersistQueue=photoPersistQueue.then(function(){
+          return apiPhotoTx('readwrite',function(store){
+            refs.forEach(function(ref){ store.put({id:'photo:'+ref,dataUrl:map[ref],savedAt:Date.now()}); });
+          }).then(function(){return true;}).catch(function(){return false;});
+        });
+        return photoPersistQueue;
+      }
+      function serializeStateForLocal(data){
+        var clean=sanitizeForStorage(data);
+        var map=collectPhotoDataUrls(clean,{});
+        if(Object.keys(map).length) persistPhotoDataUrls(map);
+        return replacePhotoDataUrls(clean);
+      }
+      function collectPhotoRefs(value,refs,seen){
+        if(!value||typeof value!=='object')return refs;
+        seen=seen||new WeakSet(); if(seen.has(value))return refs; seen.add(value);
+        Object.keys(value).forEach(function(k){ var v=value[k];
+          if(typeof v==='string'&&/^idb-photo:/.test(v)) refs[v]=true;
+          else if(v&&typeof v==='object') collectPhotoRefs(v,refs,seen);
+        });
+        return refs;
+      }
+      function replacePhotoRefs(value,map){
+        if(Array.isArray(value)){ for(var i=0;i<value.length;i++){ if(typeof value[i]==='string'&&map[value[i]])value[i]=map[value[i]]; else replacePhotoRefs(value[i],map); } return; }
+        if(!value||typeof value!=='object')return;
+        Object.keys(value).forEach(function(k){ var v=value[k];
+          if(typeof v==='string'&&map[v])value[k]=map[v]; else replacePhotoRefs(v,map);
+        });
+      }
+      function hydratePhotoRefs(target){
+        if(!target)return Promise.resolve(false);
+        var refs=Object.keys(collectPhotoRefs(target,{}));
+        if(!refs.length)return Promise.resolve(false);
+        return Promise.all(refs.map(function(ref){
+          if(photoRefMemory[ref])return Promise.resolve([ref,photoRefMemory[ref]]);
+          return apiPhotoTx('readonly',function(store){return store.get('photo:'+ref);}).then(function(row){
+            var url=row&&row.dataUrl?row.dataUrl:''; if(url)photoRefMemory[ref]=url; return [ref,url];
+          }).catch(function(){return [ref,''];});
+        })).then(function(pairs){
+          var map={}; pairs.forEach(function(pr){ if(pr[1])map[pr[0]]=pr[1]; });
+          if(!Object.keys(map).length)return false;
+          replacePhotoRefs(target,map);
+          return true;
+        });
+      }
+      function schedulePhotoHydration(){
+        var target=state;
+        return hydratePhotoRefs(target).then(function(changed){
+          if(changed&&target===state){
+            try{updateBadges();renderQueue();renderActive();renderSold();renderTemplates();renderShelfResults();}catch(e){}
+          }
+          return changed;
+        }).catch(function(){return false;});
       }
       function validMoneyOrNull(value) {
         if (value == null || value === '') return null;
@@ -4009,7 +4154,16 @@
                 }
                 if (typeof parsed.geminiCustomModel !== 'string') parsed.geminiCustomModel = '';
                 var normalized = normalizeStateData(parsed);
-                try { localStorage.setItem(this._key(userId), JSON.stringify(sanitizeForStorage(normalized))); } catch (e) {}
+                var photoMap = collectPhotoDataUrls(normalized, {});
+                if (Object.keys(photoMap).length) {
+                  // Bytes first, refs second: never shrink local copy until
+                  // IndexedDB confirms, so a failed migration loses nothing.
+                  persistPhotoDataUrls(photoMap).then(function(ok){
+                    if (ok) { try { localStorage.setItem(StorageAdapter._key(userId), JSON.stringify(serializeStateForLocal(normalized))); } catch (e) {} }
+                  });
+                } else {
+                  try { localStorage.setItem(this._key(userId), JSON.stringify(serializeStateForLocal(normalized))); } catch (e) {}
+                }
                 return normalized;
               }
             }
@@ -4018,14 +4172,27 @@
         },
         saveUserData: function (userId, data) {
           try {
-            localStorage.setItem(this._key(userId), JSON.stringify(sanitizeForStorage(data)));
+            localStorage.setItem(this._key(userId), JSON.stringify(serializeStateForLocal(data)));
             return true;
           } catch (e) {
+            // Last resort cleanup: a migrated guest copy is verified empty
+            // records plus marker, so removing its dirty flag is safe. Never
+            // delete unmigrated guest data here.
+            try {
+              var guestRaw = localStorage.getItem(StorageAdapter._key('guest'));
+              var guest = guestRaw ? JSON.parse(guestRaw) : null;
+              if (guest && guest.pro && guest.pro.migratedToAccountId && !(guest.active||[]).length && !(guest.sold||[]).length && !(guest.queue||[]).length) {
+                localStorage.removeItem('flipscout_dirty_guest');
+                localStorage.setItem(this._key(userId), JSON.stringify(serializeStateForLocal(data)));
+                return true;
+              }
+            } catch (e2) {}
             showToast('Storage almost full — try removing large photos.');
             return false;
           }
         },
         exportBackupJSON: function (user, data) {
+          return hydratePhotoRefs(data).then(function(){
           var payload = {
             schema: 'flipscout.account_backup.v2',
             exportedAt: new Date().toISOString(),
@@ -4045,6 +4212,7 @@
           a.click();
           document.body.removeChild(a);
           URL.revokeObjectURL(url);
+          });
         },
         importBackupJSON: function (file, callback) {
           var reader = new FileReader();
@@ -4083,6 +4251,7 @@
         },
         pushCloudDataNow: async function (userId, data) {
           if (!sbClient || !userId) throw new Error('Cloud sync unavailable');
+          await hydratePhotoRefs(data);
           setSyncStatus('syncing');
           try {
             var res = await sbClient
@@ -4138,7 +4307,7 @@
         var cost = baseCost != null ? baseCost : incomingCost;
         out.boughtFor = cost; out.buyPrice = cost; out.costKnown = cost != null;
         out.fixUpCost = Math.max(Number(base.fixUpCost)||0, Number(incoming.fixUpCost)||0);
-        out.photos = Array.from(new Set([].concat(base.photos||[], incoming.photos||[]).filter(Boolean))).slice(0,12);
+        var photoSeen={}; out.photos=[].concat(base.photos||[], incoming.photos||[]).filter(Boolean).filter(function(ph){ var k=isLargePhotoDataUrl(ph)?photoRefForDataUrl(ph):ph; if(photoSeen[k])return false; photoSeen[k]=true; return true; }).slice(0,12);
         out.platforms = Array.from(new Set([].concat(base.platforms||[], incoming.platforms||[])));
         out.channelStatus = Object.assign({}, incoming.channelStatus||{}, base.channelStatus||{});
         out.channelUrls = Object.assign({}, incoming.channelUrls||{}, base.channelUrls||{});
@@ -4352,6 +4521,7 @@
         renderTemplates();
         renderShelfResults();
         updateScanScore();
+        schedulePhotoHydration();
       }
 
       var scanPhotos = [];
@@ -5755,7 +5925,7 @@
         document.documentElement.dataset.theme = dark ? 'dark' : 'light';
         document.documentElement.dataset.themePref = pref;
         var meta = document.querySelector('meta[name="theme-color"]');
-        if (meta) meta.content = dark ? '#000000' : '#ffffff';
+        if (meta) meta.content = dark ? '#04101f' : '#eef5ff';
         document.querySelectorAll('[data-theme-choice]').forEach(function (b) {
           b.setAttribute('aria-pressed', String(b.getAttribute('data-theme-choice') === pref));
         });
@@ -12478,6 +12648,7 @@
             renderQueue();
             renderActive();
             renderSold();
+            schedulePhotoHydration();
             closeModal();
             showToast('Imported backup into ' + user.displayName);
           });
@@ -12808,7 +12979,7 @@
         var expectedCounts = guestDataSummary(state);
         var actualCounts = guestDataSummary(StorageAdapter.loadUserData(uid));
         var localVerified = localSaved && actualCounts.queue===expectedCounts.queue && actualCounts.active===expectedCounts.active && actualCounts.sold===expectedCounts.sold && actualCounts.inbox===expectedCounts.inbox;
-        updateBadges(); renderQueue(); renderActive(); renderSold(); renderTemplates(); updateScanScore();
+        updateBadges(); renderQueue(); renderActive(); renderSold(); renderTemplates(); updateScanScore(); schedulePhotoHydration();
         var cloudFetchOk = StorageAdapter._lastFetchOk !== false;
         if (guestSummary.total || localIsNewer || !cloudData) {
           if (cloudFetchOk) {
@@ -12974,6 +13145,7 @@
 
       // ---- Init ----
       recoverGuestDataOnLoad();
+      schedulePhotoHydration();
       initSupabaseClient();
       var gateFooter = document.getElementById('gateAuthFooter');
       if (gateFooter && sbClient) {

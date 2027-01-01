@@ -45,7 +45,7 @@ test.describe('v38 connected channels truth', () => {
   });
   test('version is v38', async ({ page }) => {
     await gotoApp(page,{state:state9()});
-    await expect(page.locator('[data-app-version]')).toHaveText('v42');
+    await expect(page.locator('[data-app-version]')).toHaveText('v43');
   });
 });
 
