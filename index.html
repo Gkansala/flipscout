@@ -2621,6 +2621,10 @@
     .activity-details{margin-top:8px}.activity-details summary{cursor:pointer;color:var(--text-muted);font-weight:750;padding:6px 0}
     .activity-channel{display:flex;justify-content:space-between;gap:10px;padding:7px 0;color:var(--text-dim);font-size:13px}
     .activity-refresh{margin:4px 0 8px}
+    .pairing-card{border:1px solid var(--border,#333);border-radius:14px;padding:10px 12px;margin:4px 0 10px}
+    .pairing-card p{margin:3px 0}
+    .pairing-card .pro-actions{flex-wrap:wrap;gap:8px}
+    .pairing-card input{flex:1 1 180px;min-width:0}
     .grid-uncosted-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--amber);margin-left:6px;vertical-align:middle}
     .bulk-bar-sticky{position:sticky;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:15}
     @media(max-width:420px){.minimal-thumb{width:56px;height:56px;flex-basis:56px}.toolbar-btn{padding:8px 10px}.queue-prep-btn{padding:10px 11px}}
@@ -3711,7 +3715,7 @@
         }
       }
 
-      var APP_VERSION = 'v51';
+      var APP_VERSION = 'v52';
       var STORAGE_KEY = 'flipscout_state_v1';
       var CHANNEL_GROUPS = [
         { label: 'Local', channels: ['FB Marketplace', 'OfferUp', 'Craigslist', 'Local / Other'] },
@@ -4168,6 +4172,7 @@
             lastReadbackResult: cleanText(job.lastReadbackResult, 40),
             submitResponseShape: cleanText(job.submitResponseShape, 300),
             payloadBytes: Math.max(0, Math.floor(Number(job.payloadBytes) || 0)),
+            pairingFingerprint: cleanText(job.pairingFingerprint, 8),
             createdAt: validTimestampOrNull(job.createdAt || job.created_at) || Date.now(),
             updatedAt: validTimestampOrNull(job.updatedAt || job.updated_at) || Date.now()
           };
@@ -9114,6 +9119,97 @@
       function jobNeedsApproval(job) {
         return job && (job.status === 'needs_approval' || (job.status === 'queued' && isAiRefreshJob(job) && !jobApprovalGranted(job)));
       }
+
+      var pairingFingerprintCache = '';
+      function pairingVerifiedForWorker() {
+        var pro = ensureProState();
+        return Boolean(pro.workerPairingVerifiedAt && pro.workerPairingFingerprint &&
+          (!pairingFingerprintCache || pro.workerPairingFingerprint === pairingFingerprintCache));
+      }
+      async function refreshPairingFingerprint() {
+        try {
+          var hash = await syncCodeHash(syncInboxState().code);
+          pairingFingerprintCache = hash.slice(-4);
+          var pro = ensureProState();
+          if (pro.workerPairingFingerprint && pro.workerPairingFingerprint !== pairingFingerprintCache) {
+            pro.workerPairingVerifiedAt = null;
+          }
+          return pairingFingerprintCache;
+        } catch (e) { return pairingFingerprintCache; }
+      }
+      function noteWorkerEvidence(payload, result, clientJobId) {
+        var fp = (payload && payload.workerFingerprint) || (result && result.workerFingerprint) || '';
+        var fromWorker = (payload && payload.source === 'worker') || /^worker-heartbeat-/.test(String(clientJobId || '')) || /^routine-inbox-/.test(String(clientJobId || ''));
+        if (!fromWorker) return;
+        // This row was returned by get filtered on this phone pairing hash,
+        // and it was submitted by the worker: same pairing, proven.
+        refreshPairingFingerprint().then(function (mine) {
+          if (fp && mine && fp !== mine) return;
+          var pro = ensureProState();
+          pro.workerPairingVerifiedAt = Date.now();
+          pro.workerPairingFingerprint = mine || fp;
+          saveState(); renderAgentJobs();
+        });
+      }
+      function projectRef() {
+        try { return new URL(getSupabaseConfig().url).hostname.split('.')[0] || ''; } catch (e) { return ''; }
+      }
+      function pairingIdentityHtml() {
+        if (!pairingFingerprintCache) refreshPairingFingerprint().then(function(){ renderAgentJobs(); });
+        var verified = pairingVerifiedForWorker();
+        var fp = pairingFingerprintCache || (ensureProState().workerPairingFingerprint || '');
+        var userShort = activeUserId ? String(activeUserId).slice(0, 8) : 'none';
+        return '<div class="pairing-card" id="pairingIdentityCard">' +
+          '<p><strong>Pairing verified for worker: ' + (verified ? 'Yes' : 'No') + '</strong></p>' +
+          '<p class="pro-sub">Pairing fingerprint \u2026' + esc(fp || 'checking') + ' \u00b7 User ' + esc(userShort) + ' \u00b7 Project ' + esc(projectRef()) + '</p>' +
+          (verified ? '<p class="pro-sub">Worker and this phone use the same pairing. Sent means the worker can claim it.</p>'
+                    : '<p class="pro-sub">Problem: pairing not verified for worker. Jobs can be saved here but are not Sent to the worker until this checks out. Tap Send test job, or re-enter the pairing code Muse uses.</p>') +
+          '<div class="pro-actions"><button type="button" class="btn btn-sm btn-secondary" id="sendPairingTestBtn">Send test job</button>' +
+          '<input class="input mono" id="pairingCodeInput" placeholder="Re-enter pairing code" autocomplete="off" aria-label="Re-enter pairing code" />' +
+          '<button type="button" class="btn btn-sm btn-primary" id="savePairingCodeBtn">Save pairing code</button></div></div>';
+      }
+      function wirePairingIdentity() {
+        var testBtn = document.getElementById('sendPairingTestBtn');
+        if (testBtn) testBtn.addEventListener('click', function () { sendPairingTestJob(); });
+        var saveBtn = document.getElementById('savePairingCodeBtn');
+        if (saveBtn) saveBtn.addEventListener('click', function () {
+          var input = document.getElementById('pairingCodeInput');
+          savePairingCode(input ? input.value : '');
+        });
+      }
+      async function sendPairingTestJob() {
+        var fp = await refreshPairingFingerprint();
+        var job = await queueAgentJob({
+          type: 'listing_help', itemId: '', title: 'Pairing test job', platforms: [],
+          prompt: 'Harmless FlipScout pairing test. Worker: claim and complete.',
+          payload: { schema: 'flipscout.agent_job.v2', type: 'listing_help', title: 'Pairing test job',
+            source: 'phone-test', pairingFingerprint: fp, platforms: [],
+            approval: { grantedAt: Date.now() },
+            idempotencyKey: 'pairing-test:' + Date.now() }
+        });
+        showToast(pairingVerifiedForWorker() ? 'Test job sent. Worker should claim it.' : 'Test job saved. If worker cannot claim it, pairing does not match.');
+        return job;
+      }
+      async function savePairingCode(raw) {
+        var code = String(raw || '').trim();
+        if (normalizeSyncCode(code).length < 16) { showToast('That pairing code looks too short.'); return; }
+        var inbox = syncInboxState();
+        inbox.code = code; inbox.createdAt = Date.now(); inbox.setupVerifiedAt = null;
+        var pro = ensureProState();
+        pro.workerPairingVerifiedAt = null; pro.workerPairingFingerprint = '';
+        pairingFingerprintCache = '';
+        // Migrate queued jobs: forget old pairing readback, resubmit under new code.
+        agentJobs().forEach(function (job) {
+          if (['queued','needs_approval'].indexOf(job.status) !== -1) {
+            job.delivery = 'local_outbox'; job.remoteId = ''; job.backendVerifiedAt = null;
+            job.backendStatus = ''; job.submitClientJobId = ''; job.lastReadbackResult = '';
+            job.deliveryError = ''; job.nextRetryAt = null;
+          }
+        });
+        saveState(); renderAgentJobs();
+        showToast('Pairing code saved. Resending queued jobs.');
+        await checkAgentJobs({ manual: true });
+      }
       function plainDeliveryLabel(job) {
         if (!job) return 'Waiting';
         if (job.status === 'done') return 'Done';
@@ -9121,7 +9217,7 @@
         if (job.status === 'working') return 'Working';
         if (jobNeedsApproval(job)) return 'Needs your approval';
         if (job.delivery === 'sending') return 'Sending';
-        if (job.delivery === 'supabase' && job.remoteId && job.backendVerifiedAt) return 'Sent, waiting for worker';
+        if (job.delivery === 'supabase' && job.remoteId && job.backendVerifiedAt) return pairingVerifiedForWorker() ? 'Sent, waiting for worker' : 'Problem';
         if (job.lastReadbackResult === 'absent' || job.deliveryError) return 'Problem';
         return 'Saved on phone';
       }
@@ -9153,7 +9249,7 @@
         if (job.status === 'working') return 'FlipScout will update this when it finishes.';
         if (job.status === 'queued') {
           if (job.delivery === 'sending') return 'Sending to background help now.';
-          if (job.delivery === 'supabase' && job.remoteId && job.backendVerifiedAt) return 'Sent, waiting for worker. It checks in about every 10 minutes.';
+          if (job.delivery === 'supabase' && job.remoteId && job.backendVerifiedAt) return pairingVerifiedForWorker() ? 'Sent, waiting for worker. It checks in about every 10 minutes.' : 'Problem: pairing not verified for worker. Tap Send test job or re-enter the pairing code Muse uses.';
           if (job.lastReadbackResult === 'absent' || /Sent check failed/i.test(String(job.deliveryError || ''))) return 'Sent check failed. Tap Refresh to retry.';
           if (job.nextRetryAt && job.nextRetryAt > Date.now()) return 'Saved on phone. Tap Refresh to send now.';
           return 'Saved on phone. Tap Refresh to send it.';
@@ -9331,6 +9427,9 @@
           readbackResult: job.lastReadbackResult || 'not_checked',
           submitResponseShape: job.submitResponseShape || 'not_submitted',
           pairingPresent: Boolean(ensureProState().syncInbox && ensureProState().syncInbox.code),
+          pairingFingerprint: pairingFingerprintCache || '',
+          pairingVerifiedForWorker: pairingVerifiedForWorker(),
+          projectRef: projectRef(),
           userIdPresent: Boolean(typeof activeUserId !== 'undefined' && activeUserId),
           payloadBytes: job.payloadBytes || JSON.stringify(job.payload || {}).length
         };
@@ -9347,10 +9446,11 @@
         if (summaryEl) summaryEl.innerHTML = '<span>Activity</span><small>' + (needsCount ? needsCount + ' needs you' : workingCount ? workingCount + ' working' : jobs.length ? 'All caught up' : 'Nothing yet') + '</small>';
         var setupNote = agentJobsSetupNeeded ? '<p class="pro-sub">Background help is not connected yet. Work stays saved here.</p>' : '';
         if (!jobs.length) {
-          el.innerHTML = '<p class="pro-sub">Nothing here yet. Posting and updates will show up here.</p>' + setupNote;
+          el.innerHTML = pairingIdentityHtml() + '<p class="pro-sub">Nothing here yet. Posting and updates will show up here.</p>' + setupNote;
+          wirePairingIdentity();
           return;
         }
-        el.innerHTML = setupNote + '<div class="activity-refresh"><button type="button" class="btn btn-sm btn-secondary" id="refreshAgentJobsBtn">Refresh</button></div>' +
+        el.innerHTML = pairingIdentityHtml() + setupNote + '<div class="activity-refresh"><button type="button" class="btn btn-sm btn-secondary" id="refreshAgentJobsBtn">Refresh</button></div>' +
           jobs.slice(0, 12).map(function(job){
             var channelRows = (job.platforms || []).map(function(platform){
               var entry = agentPlatformResult(job, platform);
@@ -9372,6 +9472,7 @@
               '<small>' + esc(plainActivityNote(job)) + '</small>' + details + '</div>' +
               '<div class="activity-actions"><span class="badge ' + (job.status === 'done' ? 'good' : job.status === 'failed' ? 'bad' : 'warn') + '">' + esc(plainDeliveryLabel(job)) + '</span>' + approve + retry + '</div></article>';
           }).join('');
+        wirePairingIdentity();
         var refresh = document.getElementById('refreshAgentJobsBtn');
         if (refresh) refresh.addEventListener('click', function(){ checkAgentJobs({ manual: true }); });
         el.querySelectorAll('[data-agent-approve]').forEach(function(btn){ btn.addEventListener('click', function(){ approveAgentJob(btn.getAttribute('data-agent-approve')); }); });
@@ -9556,7 +9657,10 @@
         saveState(); renderAgentJobs();
         try {
           var hash = await syncCodeHash(syncInboxState().code);
+          pairingFingerprintCache = hash.slice(-4);
           var payload = prepareJobPayloadForSubmit(job);
+          payload.pairingFingerprint = pairingFingerprintCache;
+          job.pairingFingerprint = pairingFingerprintCache;
           payload.flipscoutClientJobId = job.id;
           job.payload = payload;
           job.payloadBytes = JSON.stringify(payload).length;
@@ -9610,6 +9714,7 @@
         if (!row || !row.client_job_id) return;
         var jobs = agentJobs();
         var payload = row.payload && typeof row.payload === 'object' ? stripAgentSecrets(row.payload) : {};
+        noteWorkerEvidence(payload, row.result, row.client_job_id);
         var canonicalType = ['inbox_sync','inbox_reply'].indexOf(payload.type) !== -1 ? payload.type : (row.job_type || payload.type || 'listing_help');
         var job = jobs.find(function(entry){ return entry.id === row.client_job_id || entry.submitClientJobId === row.client_job_id || (payload.flipscoutClientJobId && entry.id === payload.flipscoutClientJobId); }) || jobs.find(function(entry){ return (row.id && entry.remoteId === row.id) || (payload.idempotencyKey && entry.payload && entry.payload.idempotencyKey === payload.idempotencyKey && entry.type === canonicalType); });
         if (!job) {
@@ -9679,7 +9784,13 @@
         }
         agentJobsPolling = true;
         agentJobsPollingSince = Date.now();
+        await refreshPairingFingerprint();
         try {
+          try {
+            var preHash = await syncCodeHash(syncInboxState().code);
+            var preRes = await sbClient.rpc('flipscout_get_agent_jobs', { p_sync_code_hash: preHash, p_limit: 50 });
+            if (!preRes.error) (Array.isArray(preRes.data) ? preRes.data : []).forEach(mergeRemoteAgentJob);
+          } catch (e) {}
           var localJobs = agentJobs().filter(function(job){
             if (['queued','needs_approval'].indexOf(job.status) === -1) return false;
             if (job.delivery === 'supabase' && job.remoteId && job.backendVerifiedAt && !job.pendingApprovalAt) return false;

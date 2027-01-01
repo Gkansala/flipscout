@@ -14,7 +14,7 @@ function exactState() {
     channelUrls:{[i===0?'Poshmark':'FB Marketplace']:'https://example.com/listing/'+i}, listingUrl:'https://example.com/listing/'+i }));
   state.pro.linkedAccounts = {};
   CHANNELS.forEach(c => state.pro.linkedAccounts[c] = { status:'linked-via-muse', connectedAt:Date.now()-DAY, lastSyncedAt:Date.now()-3600000, importedCount:0, storefront:'kansala13' });
-  state.pro.syncInbox = { code:'FS-TEST-SYNC-SECRET', createdAt:Date.now()-DAY, setupVerifiedAt:Date.now()-DAY };
+  state.pro.syncInbox = { code:'FS-TEST-SYNC-SECRET', createdAt:Date.now()-DAY, setupVerifiedAt:Date.now()-DAY }; state.pro.workerPairingVerifiedAt=Date.now(); state.pro.workerPairingFingerprint='81ec';
   state.pro.inboxLastCheckedAt = Date.now()-3600000;
   state.pro.inboxAutoCheckAt = Date.now();
   const fat = NAMES.map((name,i)=>({ id:'old-'+i, name, askPrice:65, description:'x'.repeat(3000), keywords:'y'.repeat(500),
@@ -91,7 +91,7 @@ test.describe('v51 delivery truth and resubmit', () => {
       return [m.delivery, Boolean(m.remoteId), r.delivery, Boolean(r.remoteId)].join('|');
     }).toBe('supabase|true|supabase|true');
     const panel = page.locator('#agentJobsPanel');
-    await expect(panel).toContainText('Sent, waiting for worker');
+    await expect(panel).toContainText('Pairing verified for worker: Yes');
     await expect(panel).toContainText('Needs your approval');
     await expect(panel).toContainText('Approve queued batch');
     await expect(panel).not.toContainText(/invalid job type/i);
@@ -147,10 +147,10 @@ test.describe('v51 delivery truth and resubmit', () => {
     await expect(page.locator('.tabbar')).toBeVisible();
     saved = await persistedState(page);
     expect(saved.active.slice(1).every(it=>it.aiRefreshClearedAt)).toBe(true);
-    await expect(page.locator('[data-app-version]')).toHaveText('v51');
+    await expect(page.locator('[data-app-version]')).toHaveText('v52');
   });
 
-  test('version and cache are v51', async () => {
-    expect(fs.readFileSync(path.join(__dirname,'..','sw.js'),'utf8')).toContain('flipscout-cache-v51');
+  test('version and cache are v52', async () => {
+    expect(fs.readFileSync(path.join(__dirname,'..','sw.js'),'utf8')).toContain('flipscout-cache-v52');
   });
 });

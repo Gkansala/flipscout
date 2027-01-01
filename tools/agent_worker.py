@@ -283,6 +283,7 @@ class AgentWorkerClient:
                 "Supabase URL or publishable key not found. Pass --url and --anon-key."
             )
         self.code_hash = hashlib.sha256(normalized.encode()).hexdigest()
+        self.fingerprint = self.code_hash[-4:]
         self.url = url.rstrip("/")
         self.anon_key = anon_key
 
@@ -417,6 +418,11 @@ def main() -> int:
     submit_parser.add_argument("--payload-json")
     submit_parser.add_argument("--payload-stdin", action="store_true")
 
+    heartbeat_parser = subparsers.add_parser(
+        "heartbeat", help="Submit worker pairing heartbeat the phone can verify"
+    )
+    add_common(heartbeat_parser)
+
     claim_parser = subparsers.add_parser(
         "claim", help="Atomically claim queued jobs and mark them working"
     )
@@ -479,6 +485,8 @@ def main() -> int:
         if errors:
             raise SystemExit("Invalid job payload: " + "; ".join(errors))
         payload.setdefault("type", args.job_type)
+        payload["source"] = "worker"
+        payload["workerFingerprint"] = client.fingerprint
         try:
             submitted = client.rpc("flipscout_submit_agent_job", {
                 "p_client_job_id": args.client_job_id,
@@ -496,6 +504,19 @@ def main() -> int:
                 "p_payload": payload,
             })
         print_json(submitted)
+        return 0
+
+    if args.command == "heartbeat":
+        import time as _time
+        submitted = client.rpc("flipscout_submit_agent_job", {
+            "p_client_job_id": f"worker-heartbeat-{int(_time.time())}",
+            "p_job_type": "listing_help",
+            "p_payload": {"schema": "flipscout.agent_job.v2", "type": "listing_help",
+                          "title": "Worker pairing check", "source": "worker",
+                          "workerFingerprint": client.fingerprint, "platforms": []},
+        })
+        print_json({"heartbeat": "submitted", "fingerprint": client.fingerprint,
+                    "rows": len(submitted) if isinstance(submitted, list) else 0})
         return 0
 
     if args.command == "claim":
@@ -523,6 +544,8 @@ def main() -> int:
         errors = validate_inbox_result(result)
         if errors:
             raise SystemExit("Invalid inbox result: " + "; ".join(errors))
+    if result is not None:
+        result = {**result, "workerFingerprint": client.fingerprint}
     summary = getattr(args, "summary", "")
     if summary:
         result = {**(result or {}), "summary": summary}

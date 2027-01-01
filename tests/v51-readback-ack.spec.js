@@ -7,7 +7,7 @@ const NAMES=['Nike AF-1','Khombu sandals','Nike Flyknit Lunar1+','Jordan Reveal'
 function exactState(){
  const s=makeState(); s.queue=[];
  s.active=NAMES.map((name,i)=>item({id:'old-'+i,name,askPrice:26+i,targetPrice:26+i,listedAt:Date.now()-(200-i)*DAY,platforms:[i===0?'Poshmark':'FB Marketplace'],description:'current '+i,channelUrls:{[i===0?'Poshmark':'FB Marketplace']:'https://example.com/'+i},listingUrl:'https://example.com/'+i}));
- s.pro.syncInbox={code:'FS-TEST-SYNC-SECRET',createdAt:Date.now()-DAY,setupVerifiedAt:Date.now()-DAY};
+ s.pro.syncInbox={code:'FS-TEST-SYNC-SECRET',createdAt:Date.now()-DAY,setupVerifiedAt:Date.now()-DAY}; s.pro.workerPairingVerifiedAt=Date.now(); s.pro.workerPairingFingerprint='81ec';
  s.pro.inboxLastCheckedAt=Date.now()-3600000; s.pro.inboxAutoCheckAt=Date.now();
  const fat=NAMES.map((name,i)=>({id:'old-'+i,name,askPrice:65,description:'x'.repeat(3000),platforms:[i===0?'Poshmark':'FB Marketplace'],channelStatus:{[i===0?'Poshmark':'FB Marketplace']:'live'},channelUrls:{[i===0?'Poshmark':'FB Marketplace']:'https://example.com/'+i},listingUrl:'https://example.com/'+i,platformListings:{[i===0?'Poshmark':'FB Marketplace']:{price:72,url:'https://example.com/'+i,approvalStop:'before_publish'}}}));
  s.pro.agentJobs=[
@@ -84,9 +84,9 @@ test.describe('v51 readback acknowledgement',()=>{
   await expect(page.locator('#agentJobsPanel')).toContainText('Problem');
   await expect(page.locator('#agentJobsPanel')).not.toContainText('Sent, waiting for worker');
  });
- test('version and cache v51',async({page})=>{
+ test('version and cache v52',async({page})=>{
   await gotoApp(page,{state:exactState(),supabaseScript:script('row')});
-  await expect(page.locator('[data-app-version]')).toHaveText('v51');
-  expect(fs.readFileSync(path.join(__dirname,'..','sw.js'),'utf8')).toContain('flipscout-cache-v51');
+  await expect(page.locator('[data-app-version]')).toHaveText('v52');
+  expect(fs.readFileSync(path.join(__dirname,'..','sw.js'),'utf8')).toContain('flipscout-cache-v52');
  });
 });

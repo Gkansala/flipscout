@@ -242,6 +242,8 @@ function makeState(overrides = {}) {
         code: 'FS-TEST-SYNC-SECRET',
         createdAt: now - DAY,
       },
+      workerPairingVerifiedAt: now,
+      workerPairingFingerprint: '81ec',
     },
   };
 
