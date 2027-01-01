@@ -2691,30 +2691,6 @@
        Clean room: slim contextual top title, icon actions, text sub tabs
        with selected pill, bottom primary icons labels selected pill flush.
        One navigation logic: bottom tabs primary, top is context only. */
-    :root, html[data-theme="dark"]{
-      --bg:#000;--surface:#111113;--surface-2:#1c1c1e;--surface-3:#2c2c2e;
-      --border:#2c2c2e;--border-soft:#1f1f22;--border-strong:#48484a;
-      --text:#f5f5f7;--text-dim:#c7c7cc;--text-muted:#aeaeb2;
-      --accent:#0a84ff;--accent-text:#64b5ff;--accent-soft:#0a2a4d;--on-accent:#fff;
-      --green:#30d158;--green-soft:rgba(48,209,88,.14);--green-border:rgba(48,209,88,.4);
-      --amber:#ffb340;--amber-soft:rgba(255,159,10,.14);--amber-border:rgba(255,159,10,.45);
-      --red:#ff6961;--red-soft:rgba(255,69,58,.12);--red-border:rgba(255,69,58,.4);
-      --blue:var(--accent);--blue-soft:var(--accent-soft);--blue-border:rgba(10,132,255,.45);
-      --tabbar-bg:#0b0b0d;--input-bg:#1c1c1e;--shadow:0 12px 32px rgba(0,0,0,.45);
-      color-scheme:dark;
-    }
-    html[data-theme="light"]{
-      --bg:#ffffff;--surface:#f5f5f7;--surface-2:#eef0f3;--surface-3:#e2e6ec;
-      --border:#d9dde3;--border-soft:#e6e8ec;--border-strong:#b9c0cb;
-      --text:#111318;--text-dim:#3f4756;--text-muted:#55606f;
-      --accent:#0866ff;--accent-text:#0050c8;--accent-soft:#e7f0fe;--on-accent:#fff;
-      --green:#067647;--green-soft:#e6f4ec;--green-border:#8fd0ae;
-      --amber:#b54708;--amber-soft:#fdf0e2;--amber-border:#f0c08a;
-      --red:#b42318;--red-soft:#fdecea;--red-border:#f3b3ad;
-      --blue:var(--accent);--blue-soft:var(--accent-soft);--blue-border:#bcd6ff;
-      --tabbar-bg:#ffffff;--input-bg:#eef0f3;--shadow:0 12px 32px rgba(17,19,24,.14);
-      color-scheme:light;
-    }
     html{background:var(--bg)}
     body{background:var(--bg)!important;color:var(--text)}
     .input,.select,.textarea{background:var(--input-bg)!important;color:var(--text)!important;border-color:var(--border)!important}
@@ -2853,19 +2829,6 @@
     #view-scan.haul-mode #haulPanel .shelf-upload{height:64px;min-height:64px;border-radius:16px;font-size:16px;background:var(--surface-2);color:var(--text);border:1px solid var(--border)}
     @media(max-width:420px){.app-shell{padding-left:14px;padding-right:14px}}
 
-    /* v42 dark capture primary: dark blue card, blue border, white icon and text.
-       Size and layout stay exactly as v41 in every capture mode. */
-    html[data-theme="dark"] #heroScanLabel,
-    html[data-theme="dark"] .shelf-capture .shelf-take,
-    html[data-theme="dark"] #haulPanel .shelf-take{
-      background-color:#0d1b33;
-      background-image:linear-gradient(145deg,#0a2247 0%,#0d1b33 58%,#111827 100%);
-      color:#fff;border:1px solid #0a84ff;
-      box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 10px 28px rgba(10,132,255,.12);
-    }
-    html[data-theme="dark"] #heroScanLabel svg,
-    html[data-theme="dark"] .shelf-capture .shelf-take svg,
-    html[data-theme="dark"] #haulPanel .shelf-take svg{color:#fff}
     .shelf-capture .shelf-take svg,#haulPanel .shelf-take svg{width:42px;height:42px;flex:0 0 auto}
     .shelf-intro.has-shelf-scan .shelf-capture .shelf-take svg{width:22px;height:22px}
 
@@ -2914,54 +2877,6 @@
     #view-scan.shelf-mode #shelfIntro.has-shelf-scan .capture-next,
     #view-scan.shelf-mode #shelfIntro.has-shelf-scan .capture-barcode{display:none}
 
-    /* v43 whole app blue theme: Take photo card language everywhere.
-       Dark: deep navy surfaces, blue borders, white text. Light: blue tint. */
-    :root, html[data-theme="dark"]{
-      --bg:#04101f;--surface:#0d1b33;--surface-2:#10243f;--surface-3:#16304f;
-      --border:#1d4e7a;--border-soft:#173a5e;--border-strong:#2f6da8;
-      --text:#ffffff;--text-dim:#d7e6f7;--text-muted:#a9c2de;
-      --accent:#0a84ff;--accent-text:#7cc0ff;--accent-soft:#0a2a4d;--on-accent:#fff;
-      --blue:var(--accent);--blue-soft:#0a2a4d;--blue-border:#2f7fd0;
-      --tabbar-bg:#071426;--input-bg:#0a1d36;--shadow:0 12px 32px rgba(0,20,50,.5);
-      color-scheme:dark;
-    }
-    html[data-theme="light"]{
-      --bg:#eef5ff;--surface:#f7fbff;--surface-2:#e3efff;--surface-3:#cfe2fa;
-      --border:#a9c8ee;--border-soft:#c4daf5;--border-strong:#7aa8dd;
-      --text:#0b1f3a;--text-dim:#24476e;--text-muted:#46688f;
-      --accent:#0866ff;--accent-text:#0050c8;--accent-soft:#dbeafe;--on-accent:#fff;
-      --blue:var(--accent);--blue-soft:#dbeafe;--blue-border:#8db9ef;
-      --tabbar-bg:#e8f2ff;--input-bg:#e3efff;--shadow:0 12px 32px rgba(8,60,130,.16);
-      color-scheme:light;
-    }
-    html,body{background:var(--bg)!important;color:var(--text)}
-    .card,.tools-panel,.activity-panel,.profit-more,.declutter-details,.minimal-card,.queue-card-front,.pro-row,.empty,.auth-card,.settings-version,.alert-card,.check-card,.shelf-status,.tag-price-panel,.score-card{
-      background:var(--surface)!important;border:1px solid var(--border)!important;color:var(--text)!important;
-    }
-    .modal-sheet,.financial-drawer,.auth-gate{background:var(--bg)!important;color:var(--text)}
-    .modal-head{border-bottom:1px solid var(--border-soft)}
-    .input,.select,.textarea,.tag-price-input{background:var(--input-bg)!important;color:var(--text)!important;border:1px solid var(--border)!important}
-    .btn-primary,.btn-grab{background-color:#0d1b33!important;background-image:linear-gradient(145deg,#0a2a4d,#0d1b33)!important;color:#fff!important;border:1px solid var(--accent)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
-    html[data-theme="light"] .btn-primary,html[data-theme="light"] .btn-grab{background-color:#0050c8!important;background-image:linear-gradient(145deg,#0866ff,#0050c8)!important;color:#fff!important;border-color:#0050c8!important}
-    .btn-secondary,.btn-discard,.toolbar-btn,.top-icon-btn,.filter-pill,.filter-chip,.theme-seg,.capture-upload,.capture-next,.upload-scan-btn,.shelf-upload{
-      background:var(--surface-2)!important;color:var(--text)!important;border:1px solid var(--border)!important;
-    }
-    .capture-barcode,.barcode-quick,.mode-btn.active,.tab-btn.active,.toolbar-btn[aria-pressed="true"],.toolbar-btn[aria-expanded="true"],.filter-pill.active,.filter-chip.active{
-      background:var(--accent-soft)!important;color:var(--accent-text)!important;border:1px solid var(--blue-border)!important;
-    }
-    .tabbar{background:var(--tabbar-bg)!important;border-top:1px solid var(--border)!important}
-    .toast{background:#0d1b33!important;color:#fff!important;border:1px solid var(--accent)!important}
-    html[data-theme="light"] .toast{background:#0b2a52!important;color:#fff!important}
-    .toast-action{background:var(--accent-soft)!important;color:#fff!important}
-    .more-avatar{background:var(--accent-soft)!important;color:var(--accent-text)!important;border:1px solid var(--blue-border)}
-    .theme-seg button[aria-pressed="true"]{background:var(--surface-3)!important;color:var(--text)!important}
-    .badge,.plat-tag,.route-pill,.routing-pill,.route-badge,.channel-status-chip{background:var(--accent-soft)!important;color:var(--accent-text)!important;border:1px solid var(--blue-border)!important}
-    .prep-sticky-actions,.thumb-actions{background:var(--surface)!important;border-color:var(--border)!important}
-    .skeleton{background:var(--surface-2)}
-    .drawer-section,.kpi,.financial-card,.icon-btn{background:var(--surface)!important;border:1px solid var(--border)!important;color:var(--text)!important}
-    .route-badge small{color:var(--accent-text)!important}
-    .scan-mode-actions .mode-btn.active,.tab-btn.active{border:0!important}
-
     /* v44 clean room neutral theme: off white, light gray, black text,
        pill controls, floating rounded bottom nav, photo first cards.
        Dark mode is neutral black gray white. No dark blue anywhere. */
@@ -2995,7 +2910,7 @@
     body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Arial,system-ui,sans-serif;letter-spacing:-.012em;padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))!important}
     a{color:var(--text)}
     :focus-visible{outline:3px solid var(--text);outline-offset:2px}
-    .card,.tools-panel,.activity-panel,.profit-more,.declutter-details,.minimal-card,.queue-card-front,.pro-row,.empty,.auth-card,.settings-version,.alert-card,.check-card,.shelf-status,.tag-price-panel,.score-card,.pro-panel,.item-card,.kpi-card,.scan-details,.manual-drawer,.sync-inbox-card,.drawer-section,.kpi,.financial-card{
+    .card,.tools-panel,.activity-panel,.profit-more,.declutter-details,.minimal-card,.queue-card-front,.pro-row,.empty,.auth-card,.settings-version,.alert-card,.check-card,.shelf-status,.tag-price-panel,.score-card,.pro-panel,.item-card,.kpi-card,.scan-details,.manual-drawer,.sync-inbox-card,.drawer-section,.kpi,.financial-card,.icon-btn{
       background:var(--surface)!important;background-image:none!important;border:1px solid var(--border-soft)!important;color:var(--text)!important;box-shadow:none!important;border-radius:16px;
     }
     .modal-sheet,.financial-drawer,.auth-gate{background:var(--bg)!important;color:var(--text)}
@@ -3575,7 +3490,7 @@
         <div class="pro-actions"><button type="button" class="btn btn-primary" id="saveTemplateBtn">Save template</button><button type="button" class="btn btn-secondary" id="cancelTemplateEditBtn" style="display:none;">Cancel edit</button></div>
       </details>
     </section>
-    <footer class="app-version" aria-label="FlipScout version">FlipScout <strong data-app-version>v44</strong></footer>
+    <footer class="app-version" aria-label="FlipScout version">FlipScout <strong data-app-version>v45</strong></footer>
   </div>
 
 
@@ -3734,7 +3649,7 @@
         }
       }
 
-      var APP_VERSION = 'v44';
+      var APP_VERSION = 'v45';
       var STORAGE_KEY = 'flipscout_state_v1';
       var CHANNEL_GROUPS = [
         { label: 'Local', channels: ['FB Marketplace', 'OfferUp', 'Craigslist', 'Local / Other'] },
