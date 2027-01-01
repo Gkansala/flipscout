@@ -49,9 +49,13 @@ test.describe('PWA shell and offline behavior', () => {
     const overflow = await page.evaluate(() => ({
       scrollWidth: document.documentElement.scrollWidth,
       innerWidth: window.innerWidth,
+      // v46: nav clearance lives in the version footer top margin so the
+      // version ends just under the floating nav; body tail stays small.
+      versionMarginTop: getComputedStyle(document.querySelector('.app-version')).marginTop,
       bodyPaddingBottom: getComputedStyle(document.body).paddingBottom,
     }));
     expect(overflow.scrollWidth).toBeLessThanOrEqual(overflow.innerWidth);
-    expect(parseFloat(overflow.bodyPaddingBottom)).toBeGreaterThanOrEqual(84);
+    expect(parseFloat(overflow.versionMarginTop)).toBeGreaterThanOrEqual(78);
+    expect(parseFloat(overflow.bodyPaddingBottom)).toBeLessThanOrEqual(24);
   });
 });

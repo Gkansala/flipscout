@@ -2978,6 +2978,27 @@
     .connected-pill{background:var(--surface-2)!important;border-color:var(--border)!important;color:var(--text)!important}
     .sync-code{background:var(--surface-2)!important;border-color:var(--border)!important;border-radius:999px}
     .score-card.tier-skip,.score-card.tier-filler,.score-card.tier-strong,.score-card.tier-buy{background:var(--surface)!important;background-image:none!important}
+
+    /* v46 capture fits the viewport on load, no scroll needed.
+       Capture height subtracts BOTH safe areas: the floating nav is
+       raised by the bottom inset, so ignoring it cut off Upload and
+       Barcode on iPhone. Header (118px incl. shell top padding) +
+       shell + nav clearance (73px + bottom inset) + 11px gap = 202px
+       of chrome; shell padding-bottom accounts for the other 8px.
+       After a photo the decision screen may scroll as before.
+       Page end: version footer is the last thing on the page and
+       lands just under the floating nav at max scroll, with the
+       large top margin keeping real content clear of the nav. */
+    body{padding-bottom:max(8px,calc(var(--safe-bottom) - 22px))!important}
+    .tabbar{bottom:calc(10px + var(--safe-bottom))!important}
+    #view-scan.active{min-height:0}
+    #view-scan:not(.has-scan-photo) .capture-shell{
+      height:calc(100svh - 194px - var(--safe-top) - var(--safe-bottom))!important;
+      height:calc(100dvh - 194px - var(--safe-top) - var(--safe-bottom))!important;
+      min-height:0!important;
+      grid-template-rows:minmax(120px,1fr) 52px 64px!important;
+    }
+    .app-version{margin:calc(78px + var(--safe-bottom)) 0 0;line-height:1.5}
 </style>
 </head>
 <body>
@@ -3490,7 +3511,7 @@
         <div class="pro-actions"><button type="button" class="btn btn-primary" id="saveTemplateBtn">Save template</button><button type="button" class="btn btn-secondary" id="cancelTemplateEditBtn" style="display:none;">Cancel edit</button></div>
       </details>
     </section>
-    <footer class="app-version" aria-label="FlipScout version">FlipScout <strong data-app-version>v45</strong></footer>
+    <footer class="app-version" aria-label="FlipScout version">FlipScout <strong data-app-version>v46</strong></footer>
   </div>
 
 
@@ -3649,7 +3670,7 @@
         }
       }
 
-      var APP_VERSION = 'v45';
+      var APP_VERSION = 'v46';
       var STORAGE_KEY = 'flipscout_state_v1';
       var CHANNEL_GROUPS = [
         { label: 'Local', channels: ['FB Marketplace', 'OfferUp', 'Craigslist', 'Local / Other'] },
