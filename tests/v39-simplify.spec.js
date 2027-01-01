@@ -66,5 +66,5 @@ test.describe('v39 ruthless simplify',()=>{
   await page.locator('#thriftNext').click();
   await expect(page.locator('#view-queue')).toHaveClass(/active/);
  });
- test('version is v41', async({page})=>{ await gotoApp(page,{state:busyState()}); await expect(page.locator('[data-app-version]')).toHaveText('v41'); });
+ test('version is v42', async({page})=>{ await gotoApp(page,{state:busyState()}); await expect(page.locator('[data-app-version]')).toHaveText('v42'); });
 });

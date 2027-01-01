@@ -30,7 +30,7 @@ function contrast(a, b) {
 test.describe('v34 Marketplace menus and themes', () => {
   test('top is slim contextual title with actions and pill sub tabs, bottom selected pill flush', { tag: '@smoke' }, async ({ page }) => {
     await gotoApp(page, { initialStorage: { flipscout_theme_v1: 'light' } });
-    await expect(page.locator('[data-app-version]')).toHaveText('v41');
+    await expect(page.locator('[data-app-version]')).toHaveText('v42');
     const top = page.locator('#view-scan .app-top');
     await expect(top).toBeVisible();
     await expect(top.locator('h2')).toHaveText('Thrift');

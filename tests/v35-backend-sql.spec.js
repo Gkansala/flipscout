@@ -15,6 +15,6 @@ test.describe('v35 backend SQL patch', () => {
       expect(text).not.toContain('public.flipscout_agent_jobs.updated_at');
     }
     await gotoApp(page);
-    await expect(page.locator('[data-app-version]')).toHaveText('v41');
+    await expect(page.locator('[data-app-version]')).toHaveText('v42');
   });
 });

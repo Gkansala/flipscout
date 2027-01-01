@@ -2762,7 +2762,7 @@
     .appearance-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0 4px}
     .appearance-row b{font-size:15px}
     .theme-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--surface-2);border:1px solid var(--border);border-radius:999px;padding:4px;margin:8px 0 12px}
-    .theme-seg button{min-height:38px;border-radius:999px;font-size:14px;font-weight:700;color:var(--text-dim);background:transparent;border:0;cursor:pointer}
+    .theme-seg button{min-height:38px;border-radius:999px;font-size:13px;line-height:1.1;padding:4px 2px;font-weight:700;color:var(--text-dim);background:transparent;border:0;cursor:pointer}
     .theme-seg button[aria-pressed="true"]{background:var(--bg);color:var(--text);box-shadow:0 1px 5px rgba(0,0,0,.18)}
     html[data-theme="dark"] .theme-seg button[aria-pressed="true"]{background:var(--surface-3)}
     .more-avatar{background:var(--text);color:var(--bg)}
@@ -2852,6 +2852,67 @@
     }
     #view-scan.haul-mode #haulPanel .shelf-upload{height:64px;min-height:64px;border-radius:16px;font-size:16px;background:var(--surface-2);color:var(--text);border:1px solid var(--border)}
     @media(max-width:420px){.app-shell{padding-left:14px;padding-right:14px}}
+
+    /* v42 dark capture primary: dark blue card, blue border, white icon and text.
+       Size and layout stay exactly as v41 in every capture mode. */
+    html[data-theme="dark"] #heroScanLabel,
+    html[data-theme="dark"] .shelf-capture .shelf-take,
+    html[data-theme="dark"] #haulPanel .shelf-take{
+      background-color:#0d1b33;
+      background-image:linear-gradient(145deg,#0a2247 0%,#0d1b33 58%,#111827 100%);
+      color:#fff;border:1px solid #0a84ff;
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 10px 28px rgba(10,132,255,.12);
+    }
+    html[data-theme="dark"] #heroScanLabel svg,
+    html[data-theme="dark"] .shelf-capture .shelf-take svg,
+    html[data-theme="dark"] #haulPanel .shelf-take svg{color:#fff}
+    .shelf-capture .shelf-take svg,#haulPanel .shelf-take svg{width:42px;height:42px;flex:0 0 auto}
+    .shelf-intro.has-shelf-scan .shelf-capture .shelf-take svg{width:22px;height:22px}
+
+    /* v42 truly uniform capture shell: Item, Shelf, Haul, Closet identical.
+       Same bounds, icon, text, spacing, Next row, Upload and Barcode row. */
+    #shelfPanel,#haulPanel{margin:0;padding:0}
+    #view-scan.shelf-mode #shelfIntro{flex:0 0 auto;min-height:0;margin:0;padding:0}
+    #view-scan:not(.has-scan-photo) .capture-shell{
+      box-sizing:border-box;flex:0 0 auto!important;width:100%;height:calc(100dvh - 190px - env(safe-area-inset-top,0px))!important;min-height:320px;
+      margin:0!important;padding:0 0 8px!important;display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+      grid-template-rows:minmax(180px,1fr) 52px 64px!important;gap:10px!important;align-items:stretch;
+    }
+    #view-scan .capture-primary{
+      grid-column:1/-1;grid-row:1;box-sizing:border-box;width:100%;height:100%;min-height:0;margin:0;padding:18px 12px!important;
+      border-radius:18px;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:12px!important;
+      text-align:center;cursor:pointer;overflow:hidden;
+    }
+    #view-scan .capture-primary svg{width:42px;height:42px;flex:0 0 auto}
+    #view-scan .capture-primary .capture-copy{display:flex;flex-direction:column;align-items:center;gap:4px;line-height:1.2}
+    #view-scan .capture-primary .capture-title{font-size:21px!important;font-weight:750!important;letter-spacing:-.02em;line-height:1.2}
+    #view-scan .capture-next{
+      grid-column:1/-1;grid-row:2;box-sizing:border-box;width:100%;height:52px;min-height:52px;margin:0;padding:8px 14px;
+      border-radius:16px;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;
+      background:var(--surface);border:1px solid var(--border);color:var(--text);cursor:pointer;font:inherit;
+    }
+    #view-scan .capture-next[hidden]{display:none}
+    #view-scan .capture-next small{display:block;color:var(--text-muted);font-weight:700;margin-bottom:2px}
+    #view-scan .capture-next b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    #view-scan .capture-next>span:last-child{font-weight:850;color:var(--accent-text);flex:0 0 auto}
+    #view-scan .capture-upload,#view-scan .capture-barcode{
+      grid-row:3;box-sizing:border-box;width:100%;height:64px!important;min-height:64px!important;margin:0!important;padding:10px 12px!important;border-radius:16px;
+      display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;gap:9px!important;text-align:center;cursor:pointer;
+    }
+    #view-scan .capture-upload{grid-column:1;background:var(--surface-2);color:var(--text);border:1px solid var(--border)}
+    #view-scan .capture-barcode{grid-column:2;background:var(--accent-soft);color:var(--accent-text);border:1px solid var(--blue-border)}
+    #view-scan .capture-upload svg,#view-scan .capture-barcode svg{width:24px;height:24px;flex:0 0 auto}
+    #view-scan .capture-upload .capture-copy,#view-scan .capture-barcode .capture-copy{display:flex;flex-direction:column;align-items:center;gap:4px;line-height:1.2}
+    #view-scan .capture-upload .capture-title,#view-scan .capture-barcode .capture-title{font-size:16px!important;font-weight:750!important;letter-spacing:-.02em;line-height:1.2;color:inherit}
+    #view-scan.shelf-mode #shelfIntro.has-shelf-scan .capture-shell{height:auto;min-height:0;padding:0;grid-template-rows:44px}
+    #view-scan.shelf-mode #shelfIntro.has-shelf-scan .capture-primary,
+    #view-scan.shelf-mode #shelfIntro.has-shelf-scan .capture-upload{grid-row:1;height:44px;min-height:44px;padding:8px 10px;flex-direction:row;gap:8px;border-radius:14px}
+    #view-scan.shelf-mode #shelfIntro.has-shelf-scan .capture-primary{grid-column:1}
+    #view-scan.shelf-mode #shelfIntro.has-shelf-scan .capture-upload{grid-column:2}
+    #view-scan.shelf-mode #shelfIntro.has-shelf-scan .capture-primary svg{width:22px;height:22px}
+    #view-scan.shelf-mode #shelfIntro.has-shelf-scan .capture-primary .capture-title{font-size:16px}
+    #view-scan.shelf-mode #shelfIntro.has-shelf-scan .capture-next,
+    #view-scan.shelf-mode #shelfIntro.has-shelf-scan .capture-barcode{display:none}
 </style>
 </head>
 <body>
@@ -2902,7 +2963,7 @@
         </div>
         <div class="field">
           <label for="gateInPin">Password</label>
-          <div class="password-wrap"><input id="gateInPin" class="input" type="password" autocomplete="current-password" placeholder="Enter your password" aria-describedby="gateInPinHelp" /><button type="button" class="password-toggle" data-password-toggle="gateInPin" aria-label="Show password">Show</button></div>
+          <div class="password-wrap"><input id="gateInPin" class="input" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Enter your password" aria-describedby="gateInPinHelp" /><button type="button" class="password-toggle" data-password-toggle="gateInPin" aria-label="Show password">Show</button></div>
           <span class="field-help" id="gateInPinHelp">Use the password you set for this account.</span>
         </div>
         <label class="auth-remember">
@@ -2926,7 +2987,7 @@
         </div>
         <div class="field">
           <label for="gateUpPin">Password</label>
-          <div class="password-wrap"><input id="gateUpPin" class="input" type="password" autocomplete="new-password" placeholder="Create a password" aria-describedby="gateUpPinHelp" /><button type="button" class="password-toggle" data-password-toggle="gateUpPin" aria-label="Show password">Show</button></div>
+          <div class="password-wrap"><input id="gateUpPin" class="input" type="password" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Create a password" aria-describedby="gateUpPinHelp" /><button type="button" class="password-toggle" data-password-toggle="gateUpPin" aria-label="Show password">Show</button></div>
           <span class="field-help" id="gateUpPinHelp">Use at least 6 characters. You will need this password to sign in again.</span>
         </div>
         <label class="auth-remember">
@@ -2969,15 +3030,22 @@
       <section id="shelfPanel" aria-labelledby="shelfHeading">
         <div class="shelf-intro" id="shelfIntro">
           <h3 id="shelfHeading" hidden>Shelf</h3>
-          <div class="shelf-capture">
-            <label class="shelf-take">
-              <span>Take photo</span>
+          <div class="shelf-capture capture-shell">
+            <label class="shelf-take capture-primary">
+              <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+              <span class="capture-copy"><span class="capture-title">Take photo</span></span>
               <input type="file" id="shelfCameraInput" accept="image/*" capture="environment" />
             </label>
-            <label class="shelf-upload">
-              <span>Upload</span>
+            <button type="button" class="capture-next" id="shelfNext" hidden></button>
+            <label class="shelf-upload capture-upload">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+              <span class="capture-copy"><span class="capture-title">Upload</span></span>
               <input type="file" id="shelfUploadInput" accept="image/*" />
             </label>
+            <button type="button" class="barcode-quick capture-barcode" id="shelfBarcodeBtn" aria-label="Scan barcode">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6v12M8 6v12M11 6v12M15 6v12M18 6v12M21 6v12"/></svg>
+              <span class="capture-copy"><span class="capture-title">Barcode</span></span>
+            </button>
           </div>
         </div>
         <div class="shelf-status" id="shelfStatus" style="display:none;" role="status" aria-live="polite"></div>
@@ -2987,9 +3055,11 @@
 
       <section class="v23-panel" id="haulPanel" style="display:none;" aria-labelledby="haulHeading">
         <h3 id="haulHeading" hidden>Haul</h3>
-        <div class="v23-grid">
-          <label class="shelf-take"><span>Take photos</span><input type="file" id="haulCameraInput" accept="image/*" capture="environment" multiple /></label>
-          <label class="shelf-upload"><span>Upload photos</span><input type="file" id="haulUploadInput" accept="image/*" multiple /></label>
+        <div class="v23-grid capture-shell">
+          <label class="shelf-take capture-primary"><svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg><span class="capture-copy"><span class="capture-title">Take photo</span></span><input type="file" id="haulCameraInput" accept="image/*" capture="environment" multiple /></label>
+          <button type="button" class="capture-next" id="haulNext" hidden></button>
+          <label class="shelf-upload capture-upload"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg><span class="capture-copy"><span class="capture-title">Upload</span></span><input type="file" id="haulUploadInput" accept="image/*" multiple /></label>
+          <button type="button" class="barcode-quick capture-barcode" id="haulBarcodeBtn" aria-label="Scan barcode"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6v12M8 6v12M11 6v12M15 6v12M18 6v12M21 6v12"/></svg><span class="capture-copy"><span class="capture-title">Barcode</span></span></button>
         </div>
         <div id="haulStatus" class="pro-sub" style="margin-top:9px;" role="status" aria-live="polite">No haul items yet.</div>
         <div class="haul-copy-row" id="haulCopyRow"><button type="button" class="btn btn-primary haul-copy-btn" id="copyHaulDataBtn">Copy Haul Data</button><button type="button" class="btn btn-secondary" id="haulSelectAllBtn">Select all</button></div>
@@ -2997,8 +3067,8 @@
         <div id="haulList"></div>
         <div class="pro-actions" id="haulActionRow"><button type="button" class="btn btn-primary" id="haulAnalyzeBtn">Analyze haul</button><button type="button" class="btn btn-secondary" id="haulGrabAllBtn">Grab ready items</button><button type="button" class="btn btn-secondary" id="haulClearBtn">Clear haul</button></div>
       </section>
-      <div class="fast-capture" id="fastCapture">
-      <label class="hero-scan-btn is-idle" id="heroScanLabel">
+      <div class="fast-capture capture-shell" id="fastCapture">
+      <label class="hero-scan-btn is-idle capture-primary" id="heroScanLabel">
         <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
           <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
           <circle cx="12" cy="13" r="4"/>
@@ -3006,13 +3076,13 @@
         <span class="capture-copy"><span class="capture-title">Take photo</span></span>
         <input type="file" id="heroCameraInput" accept="image/*" capture="environment" />
       </label>
-      <button type="button" id="thriftNext" hidden></button>
-      <label class="upload-scan-btn" id="heroUploadLabel">
+      <button type="button" class="capture-next" id="thriftNext" hidden></button>
+      <label class="upload-scan-btn capture-upload" id="heroUploadLabel">
         <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
         <span class="capture-copy"><span class="capture-title">Upload</span></span>
         <input type="file" id="heroUploadInput" accept="image/*" />
       </label>
-      <button type="button" class="barcode-quick" id="barcodeQuickBtn" aria-label="Scan barcode">
+      <button type="button" class="barcode-quick capture-barcode" id="barcodeQuickBtn" aria-label="Scan barcode">
         <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6v12M8 6v12M11 6v12M15 6v12M18 6v12M21 6v12"/></svg>
         <span class="capture-copy"><span class="capture-title">Barcode</span></span>
       </button>
@@ -3355,7 +3425,7 @@
         <div class="pro-actions"><button type="button" class="btn btn-primary" id="saveTemplateBtn">Save template</button><button type="button" class="btn btn-secondary" id="cancelTemplateEditBtn" style="display:none;">Cancel edit</button></div>
       </details>
     </section>
-    <footer class="app-version" aria-label="FlipScout version">FlipScout <strong data-app-version>v41</strong></footer>
+    <footer class="app-version" aria-label="FlipScout version">FlipScout <strong data-app-version>v42</strong></footer>
   </div>
 
 
@@ -3514,7 +3584,7 @@
         }
       }
 
-      var APP_VERSION = 'v41';
+      var APP_VERSION = 'v42';
       var STORAGE_KEY = 'flipscout_state_v1';
       var CHANNEL_GROUPS = [
         { label: 'Local', channels: ['FB Marketplace', 'OfferUp', 'Craigslist', 'Local / Other'] },
@@ -4162,9 +4232,28 @@
         var guest=loadGuestDataForTransfer(); var summary=guestDataSummary(guest);
         if(!summary.total) return {state:cloneStateData(accountData),summary:summary,moved:false};
         var merged=mergeStateData(accountData,guest);
+        var expected=guestDataSummary(merged.state);
         if(!StorageAdapter.saveUserData(uid,merged.state)) return {state:merged.state,summary:merged.summary,moved:false,error:'storage'};
+        var readBack=StorageAdapter.loadUserData(uid);
+        var actual=guestDataSummary(readBack);
+        if(actual.queue!==expected.queue || actual.active!==expected.active || actual.sold!==expected.sold || actual.inbox!==expected.inbox) {
+          return {state:readBack,summary:merged.summary,moved:false,error:'verify',expected:expected,actual:actual};
+        }
         finalizeGuestTransfer(uid);
-        return {state:merged.state,summary:merged.summary,moved:true};
+        return {state:readBack,summary:merged.summary,moved:true,expected:expected,actual:actual};
+      }
+      function recoverGuestDataOnLoad() {
+        if(!activeUserId || activeUserId==='guest' || !getActiveUser()) return null;
+        var guest=loadGuestDataForTransfer(); var summary=guestDataSummary(guest);
+        if(!summary.total) return null;
+        var result=transferGuestToAccount(activeUserId,state);
+        if(result.moved) {
+          state=result.state;
+          setTimeout(function(){ showToast('Guest data recovered: '+result.summary.active+' listings, '+result.summary.sold+' sold moved into your account.'); },50);
+        } else {
+          setTimeout(function(){ showToast('Guest data found and kept safe, but it could not move yet. Free device storage and reload.'); },50);
+        }
+        return result;
       }
       function guestTransferToast(summary) {
         return 'Guest data moved: '+summary.queue+' queue, '+summary.active+' listings, '+summary.sold+' sold, '+summary.inbox+' inbox threads. Duplicates merged.';
@@ -5762,10 +5851,10 @@
         ].map(function(x){ return '<div class="pro-row"><strong>' + (x[1] ? 'Done' : 'Next') + '</strong><div class="pro-sub">' + esc(x[0]) + '</div></div>'; }).join('');
         var _user = getActiveUser();
         var html = '<div class="more-account"><span class="more-avatar">' + esc(_user ? getInitials(_user.displayName) : '—') + '</span><span class="more-account-copy"><b>' + esc(_user ? _user.displayName : 'Guest') + '</b><small id="moreSyncStatus">' + esc(syncStatus === 'synced' ? 'Synced' : (syncStatus === 'syncing' ? 'Syncing' : 'Local only')) + '</small></span></div>' +
-          '<div class="appearance-row"><b>Appearance</b><span class="pro-sub">System, light, or dark</span></div>' +
+          '<div class="appearance-row"><b>Appearance</b><span class="pro-sub">System Default, light, or dark</span></div>' +
           '<div class="theme-seg" role="group" aria-label="Appearance">' +
-          ['system','light','dark'].map(function (choice) {
-            return '<button type="button" data-theme-choice="' + choice + '" aria-pressed="' + String(themePref() === choice) + '">' + choice.charAt(0).toUpperCase() + choice.slice(1) + '</button>';
+          [['system','System Default'],['light','Light'],['dark','Dark']].map(function (pair) {
+            return '<button type="button" data-theme-choice="' + pair[0] + '" aria-pressed="' + String(themePref() === pair[0]) + '">' + pair[1] + '</button>';
           }).join('') + '</div>' +
           '<div class="more-primary">' +
           '<button type="button" class="btn btn-primary" data-more-action="settings">Account &amp; settings</button>' +
@@ -6032,7 +6121,7 @@
       function haulItems(){ return ensureProState().haulItems; }
       function renderHaul(){
         var list=document.getElementById('haulList'); if(!list)return; var items=haulItems();
-        items.forEach(function(x){ if (x.selected == null) x.selected = true; }); document.getElementById('haulStatus').textContent = items.length ? items.length+' haul item'+(items.length===1?'':'s')+' · '+items.filter(function(x){return x.selected;}).length+' selected · '+items.filter(function(x){return x.status==='ready';}).length+' ready · AI queue depth '+aiQueueDepth : 'No haul items yet.'; document.getElementById('haulSelectAllBtn').textContent = items.length && items.every(function(x){return x.selected;}) ? 'Clear selection' : 'Select all';
+        items.forEach(function(x){ if (x.selected == null) x.selected = true; }); document.getElementById('haulStatus').style.display = items.length ? '' : 'none'; document.getElementById('haulStatus').textContent = items.length ? items.length+' haul item'+(items.length===1?'':'s')+' · '+items.filter(function(x){return x.selected;}).length+' selected · '+items.filter(function(x){return x.status==='ready';}).length+' ready · AI queue depth '+aiQueueDepth : 'No haul items yet.'; document.getElementById('haulSelectAllBtn').textContent = items.length && items.every(function(x){return x.selected;}) ? 'Clear selection' : 'Select all';
         var hasItems = items.length > 0;
         ['haulCopyRow','haulCopyHelp','haulActionRow'].forEach(function(id){ var el=document.getElementById(id); if(el) el.style.display = hasItems ? '' : 'none'; });
         list.innerHTML=items.map(function(x,i){
@@ -6586,6 +6675,7 @@
         }
       }
       document.getElementById('barcodeQuickBtn').addEventListener('click', openBarcodeCapture);
+      ['shelfBarcodeBtn','haulBarcodeBtn'].forEach(function(id){ document.getElementById(id).addEventListener('click', function(){ setScanMode('thrift'); openBarcodeCapture(); }); });
       document.getElementById('compactBarcodeBtn').addEventListener('click', openBarcodeCapture);
 
       document.getElementById('passBtn').addEventListener('click', function () {
@@ -9600,8 +9690,7 @@
       }
       function renderQueue() {
         normalizeInventoryCosts();
-        var nextBtn=document.getElementById('thriftNext');
-        if(nextBtn){ if(state.queue.length){ nextBtn.hidden=false; nextBtn.innerHTML='<span style="min-width:0"><small>Next in Queue</small><b>'+esc(state.queue[0].name)+'</b></span><span>Prep ›</span>'; nextBtn.onclick=function(){switchTab('queue');}; } else nextBtn.hidden=true; }
+        document.querySelectorAll('.capture-next').forEach(function(nextBtn){ if(state.queue.length){ nextBtn.hidden=false; nextBtn.innerHTML='<span style="min-width:0"><small>Next in Queue</small><b>'+esc(state.queue[0].name)+'</b></span><span>Prep ›</span>'; nextBtn.onclick=function(){switchTab('queue');}; } else nextBtn.hidden=true; });
         renderAgentJobs();
         renderAgentQueue();
         var countLabel = document.getElementById('queueCountLabel');
@@ -12135,13 +12224,12 @@
           '</div>' +
            '<div class="settings-version"><span>FlipScout version</span><b>' + APP_VERSION + '</b></div>' +
           (user.isGuest && guestDataSummary(state).total ? '<div class="alert-box info" style="margin-bottom:10px;"><p class="alert-title">Guest data will move</p><p class="alert-text">' + esc(guestTransferText(state)) + ' Create an account or sign in below.</p></div>' : '') +
-          (user.isGuest && guestDataSummary(state).total ? '<div class="alert-box info" style="margin-bottom:10px;"><p class="alert-title">Guest data will move</p><p class="alert-text">' + esc(guestTransferText(state)) + ' Create an account or sign in below.</p></div>' : '') +
           '<h3 class="card-title" style="margin-bottom:7px;">Accounts on This Device</h3>' +
           '<div id="accountsList">' + listHtml + '</div>' +
           '<div id="pinPromptBox" style="display:none; margin:8px 0; padding:10px; border-radius:12px; background:var(--bg); border:1px solid var(--amber-border);">' +
             '<div style="font-size:12px; font-weight:700; color:#f5f5f7; margin-bottom:6px;" id="pinPromptTitle">Enter PIN</div>' +
             '<div style="display:flex; gap:7px;">' +
-              '<input id="pinPromptInput" class="input" type="password" inputmode="numeric" placeholder="Password" style="flex:1;" />' +
+              '<input id="pinPromptInput" class="input" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Password" style="flex:1;" />' +
               '<button type="button" class="btn btn-sm btn-primary" id="pinPromptSubmit">Unlock</button>' +
             '</div>' +
           '</div>' +
@@ -12154,13 +12242,13 @@
             '<div style="font-size:12px; font-weight:700; margin-bottom:7px;">Create Local Account</div>' +
             '<div class="field" style="margin-bottom:7px;"><label for="newAcctName">Display Name</label><input id="newAcctName" class="input" type="text" placeholder="e.g., Grayson" /></div>' +
             '<div class="field" style="margin-bottom:7px;"><label for="newAcctEmail">Email or Username</label><input id="newAcctEmail" class="input" type="text" placeholder="e.g., grayson@example.com" /></div>' +
-            '<div class="field" style="margin-bottom:9px;"><label for="newAcctPin">Password (optional for a local-only profile)</label><input id="newAcctPin" class="input" type="password" inputmode="numeric" placeholder="Optional locally; set one to protect this profile" /></div>' +
+            '<div class="field" style="margin-bottom:9px;"><label for="newAcctPin">Password (optional for a local-only profile)</label><input id="newAcctPin" class="input" type="password" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Optional locally; set one to protect this profile" /></div>' +
             '<button type="button" class="btn btn-sm btn-grab btn-full" id="createAcctConfirmBtn">Create Fresh Account</button>' +
           '</div>' +
           '<div id="signInPanel" class="import-box" style="display:' + (focusTab === 'signin' ? 'block' : 'none') + '; margin-bottom:10px;">' +
             '<div style="font-size:12px; font-weight:700; margin-bottom:7px;">Sign In to Existing Profile</div>' +
             '<div class="field" style="margin-bottom:7px;"><label for="signInEmail">Email or Username</label><input id="signInEmail" class="input" type="text" placeholder="you@example.com" /></div>' +
-            '<div class="field" style="margin-bottom:9px;"><label for="signInPin">Password (if set)</label><input id="signInPin" class="input" type="password" inputmode="numeric" placeholder="Leave blank only if no password was set" /></div>' +
+            '<div class="field" style="margin-bottom:9px;"><label for="signInPin">Password (if set)</label><input id="signInPin" class="input" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Leave blank only if no password was set" /></div>' +
             '<button type="button" class="btn btn-sm btn-primary btn-full" id="signInConfirmBtn">Sign In</button>' +
           '</div>' +
           '<div class="divider"></div>' +
@@ -12236,6 +12324,7 @@
               document.getElementById('pinPromptInput').focus();
             } else {
               var switchedTransfer = activeUserId === 'guest' ? transferGuestToAccount(target.id, StorageAdapter.loadUserData(target.id)) : null;
+              if (switchedTransfer && switchedTransfer.error) { showToast('Guest data kept safe. It could not move yet, so account switch was stopped. Free device storage and try again.'); return; }
               switchActiveUser(target.id);
               closeModal();
               showToast(switchedTransfer && switchedTransfer.moved ? guestTransferToast(switchedTransfer.summary) : 'Switched to ' + target.displayName);
@@ -12249,6 +12338,7 @@
           hashPinLocal(entered).then(function (h) {
             if (h === pendingUnlockUser.pinHash) {
               var unlockTransfer = activeUserId === 'guest' ? transferGuestToAccount(pendingUnlockUser.id, StorageAdapter.loadUserData(pendingUnlockUser.id)) : null;
+              if (unlockTransfer && unlockTransfer.error) { showToast('Guest data kept safe. It could not move yet, so account switch was stopped. Free device storage and try again.'); return; }
               switchActiveUser(pendingUnlockUser.id);
               closeModal();
               showToast(unlockTransfer && unlockTransfer.moved ? guestTransferToast(unlockTransfer.summary) : 'Unlocked ' + pendingUnlockUser.displayName);
@@ -12299,6 +12389,7 @@
             accounts.push(newUser);
             saveAccounts();
             var createdTransfer = transferGuestToAccount(uid, makeEmptyState());
+            if (createdTransfer.error) { accounts=accounts.filter(function(u){return u.id!==uid;}); saveAccounts(); showToast('Guest data kept safe. It could not move yet, so the new account was not opened. Free device storage and try again.'); return; }
             switchActiveUser(uid);
             closeModal();
             showToast(createdTransfer.moved ? guestTransferToast(createdTransfer.summary) : 'Created account: ' + name);
@@ -12315,6 +12406,7 @@
           }
           if (!match.pinHash) {
             var signInTransfer = transferGuestToAccount(match.id, StorageAdapter.loadUserData(match.id));
+            if (signInTransfer && signInTransfer.error) { showToast('Guest data kept safe. It could not move yet, so account switch was stopped. Free device storage and try again.'); return; }
             switchActiveUser(match.id);
             closeModal();
             showToast(signInTransfer.moved ? guestTransferToast(signInTransfer.summary) : 'Signed in as ' + match.displayName);
@@ -12323,6 +12415,7 @@
           hashPinLocal(pin).then(function (h) {
             if (h === match.pinHash) {
               var pinTransfer = transferGuestToAccount(match.id, StorageAdapter.loadUserData(match.id));
+              if (pinTransfer && pinTransfer.error) { showToast('Guest data kept safe. It could not move yet, so account switch was stopped. Free device storage and try again.'); return; }
               switchActiveUser(match.id);
               closeModal();
               showToast(pinTransfer.moved ? guestTransferToast(pinTransfer.summary) : 'Signed in as ' + match.displayName);
@@ -12711,14 +12804,17 @@
         var transfer = guestSummary.total ? mergeStateData(accountBase, guestForTransfer) : { state: cloneStateData(accountBase), summary: guestSummary };
         state = transfer.state;
         state.geminiApiKey = localKey || guestForTransfer.geminiApiKey || state.geminiApiKey || '';
-        StorageAdapter.saveUserData(uid, state);
+        var localSaved = StorageAdapter.saveUserData(uid, state);
+        var expectedCounts = guestDataSummary(state);
+        var actualCounts = guestDataSummary(StorageAdapter.loadUserData(uid));
+        var localVerified = localSaved && actualCounts.queue===expectedCounts.queue && actualCounts.active===expectedCounts.active && actualCounts.sold===expectedCounts.sold && actualCounts.inbox===expectedCounts.inbox;
         updateBadges(); renderQueue(); renderActive(); renderSold(); renderTemplates(); updateScanScore();
         var cloudFetchOk = StorageAdapter._lastFetchOk !== false;
         if (guestSummary.total || localIsNewer || !cloudData) {
           if (cloudFetchOk) {
             try {
               await StorageAdapter.pushCloudDataNow(uid, state);
-              if (guestSummary.total) {
+              if (guestSummary.total && localVerified) {
                 finalizeGuestTransfer(uid);
                 setTimeout(function(){ showToast(guestTransferToast(transfer.summary)); }, 50);
               }
@@ -12800,6 +12896,7 @@
           accounts.push(newUser);
           saveAccounts();
           var gateTransfer = transferGuestToAccount(uid, makeEmptyState());
+          if (gateTransfer.error) { accounts=accounts.filter(function(u){return u.id!==uid;}); saveAccounts(); showGateError('Guest data kept safe. It could not move yet, so the new account was not opened. Free device storage and try again.', []); return; }
           switchActiveUser(uid, remember);
           closeAuthGate();
           switchTab('scan');
@@ -12847,6 +12944,7 @@
         }
         if (!match.pinHash) {
           var gateSignInTransfer = transferGuestToAccount(match.id, StorageAdapter.loadUserData(match.id));
+          if (gateSignInTransfer.error) { showGateError('Guest data kept safe. It could not move yet, so sign in was stopped. Free device storage and try again.', []); return; }
           switchActiveUser(match.id, remember);
           closeAuthGate();
           switchTab('scan');
@@ -12856,6 +12954,7 @@
         hashPinLocal(pin).then(function (h) {
           if (h === match.pinHash) {
             var gatePinTransfer = transferGuestToAccount(match.id, StorageAdapter.loadUserData(match.id));
+            if (gatePinTransfer.error) { showGateError('Guest data kept safe. It could not move yet, so sign in was stopped. Free device storage and try again.', []); return; }
             switchActiveUser(match.id, remember);
             closeAuthGate();
             switchTab('scan');
@@ -12874,6 +12973,7 @@
       };
 
       // ---- Init ----
+      recoverGuestDataOnLoad();
       initSupabaseClient();
       var gateFooter = document.getElementById('gateAuthFooter');
       if (gateFooter && sbClient) {

@@ -45,7 +45,7 @@ function expectLayout(geo, hasNext = true) {
 test.describe('v41 Thrift layout', () => {
   test('Take photo fills space, Next slim, Upload and Barcode side by side', async ({ page }) => {
     await gotoApp(page);
-    await expect(page.locator('[data-app-version]')).toHaveText('v41');
+    await expect(page.locator('[data-app-version]')).toHaveText('v42');
     await expect(page.locator('#heroScanLabel')).toContainText('Take photo');
     await expect(page.locator('#thriftNext')).toContainText('Next in Queue');
     expectLayout(await geometry(page), true);
@@ -83,7 +83,7 @@ test.describe('v41 Thrift layout', () => {
     expect(g.take.height).toBeGreaterThan(g.h*0.35);
     expect(g.upload.top).toBeGreaterThanOrEqual(g.take.bottom);
     expect(g.upload.height).toBeLessThanOrEqual(72);
-    expect(Math.abs(g.upload.width-g.take.width)).toBeLessThanOrEqual(1);
+    expect(Math.abs(g.upload.width-(g.take.width-10)/2)).toBeLessThanOrEqual(1);
     expect(g.tabs.top-g.upload.bottom).toBeLessThanOrEqual(24);
     await page.locator('#modeHaulBtn').click();
     g = await page.evaluate(() => { const r=s=>{const b=document.querySelector(s).getBoundingClientRect();return{top:b.top,bottom:b.bottom,left:b.left,right:b.right,width:b.width,height:b.height}}; return {modes:r('.scan-mode-actions'),take:r('#haulPanel .shelf-take'),upload:r('#haulPanel .shelf-upload'),tabs:r('.tabbar'),h:innerHeight}; });
@@ -93,7 +93,7 @@ test.describe('v41 Thrift layout', () => {
     expect(g.take.height).toBeGreaterThan(g.h*0.25);
     expect(g.upload.top).toBeGreaterThanOrEqual(g.take.bottom);
     expect(g.upload.height).toBeLessThanOrEqual(72);
-    expect(Math.abs(g.upload.width-g.take.width)).toBeLessThanOrEqual(1);
+    expect(Math.abs(g.upload.width-(g.take.width-10)/2)).toBeLessThanOrEqual(1);
   });
 
   test('all pages share heading spacing and control sizing', async ({ page }) => {
