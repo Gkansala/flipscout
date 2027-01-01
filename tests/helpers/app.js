@@ -326,7 +326,7 @@ async function gotoApp(page, options = {}) {
 
 async function openTab(page, tab) {
   if (tab === 'templates') {
-    await page.locator('#moreTabBtn').click();
+    await page.locator('.more-top-btn:visible').first().click();
     await page.locator('[data-more-action="templates"]').click();
   } else {
     await page.locator(`.tab-btn[data-tab="${tab}"]`).click();
@@ -335,7 +335,7 @@ async function openTab(page, tab) {
 }
 
 async function openSettings(page) {
-  await page.locator('#moreTabBtn').click();
+  await page.locator('.more-top-btn:visible').first().click();
   await page.locator('[data-more-action="settings"]').click();
   await expect(page.locator('#modalBackdrop')).toHaveClass(/open/);
 }

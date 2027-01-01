@@ -14,7 +14,7 @@ test.describe('auth, guest mode, and settings', () => {
 
     await page.locator('#gateGuestBtn').click();
     await expect(page.locator('#authGate')).not.toHaveClass(/open/);
-    await page.locator('#moreTabBtn').click();
+    await page.locator('.more-top-btn:visible').first().click();
     await expect(page.locator('#moreSyncStatus')).toHaveText('Local only');
     await expect(page.locator('#modalBody')).toContainText('Guest');
     await page.locator('#modalCloseBtn').click();
@@ -36,7 +36,7 @@ test.describe('auth, guest mode, and settings', () => {
 
     await expect(page.locator('#authGate')).not.toHaveClass(/open/);
     await expect(page.locator('#toastMessage')).toContainText('Welcome, Regression User');
-    await page.locator('#moreTabBtn').click();
+    await page.locator('.more-top-btn:visible').first().click();
     await expect(page.locator('#modalBody')).toContainText('Regression User');
     await page.locator('#modalCloseBtn').click();
     const accounts = await page.evaluate(() => JSON.parse(localStorage.getItem('flipscout_accounts_v1') || '[]'));

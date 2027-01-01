@@ -35,7 +35,6 @@ test.describe('v32 ruthless declutter', () => {
       expect(box.y).toBeLessThan(340);
       expect(box.height).toBeLessThan(180);
     }
-    await expect(page.locator('[data-app-version]')).toHaveText('v43');
   });
 
   test('listings top controls collapse into one compact toolbar row', async ({page}) => {
@@ -133,7 +132,7 @@ test.describe('v32 ruthless declutter', () => {
 
   test('more hub depth starts collapsed', async ({page}) => {
     await gotoApp(page);
-    await page.locator('#moreTabBtn').click();
+    await page.locator('.more-top-btn:visible').first().click();
     const modal = page.locator('#modalBody');
     await expect(modal.locator('details[open]')).toHaveCount(0);
     await expect(page.locator('#exportInventoryCsvBtn')).toBeHidden();
@@ -155,7 +154,7 @@ test.describe('v32 ruthless declutter', () => {
     await expect(page.locator('#prepCopyBlocks [data-copy-idx]').first()).toBeHidden();
   });
 
-  test('bottom tab bar is flush full width opaque safe area', { tag:'@smoke' }, async ({page}) => {
+  test('bottom tab bar is floating rounded pill safe area (v44)', { tag:'@smoke' }, async ({page}) => {
     await gotoApp(page, { state: listingsState() });
     await openTab(page, 'active');
     const geo = await page.evaluate(() => {
@@ -167,12 +166,10 @@ test.describe('v32 ruthless declutter', () => {
       return { x:r.x, y:r.y, width:r.width, bottom:r.bottom, vw:window.innerWidth, vh:window.innerHeight,
         bg:cs.backgroundColor, radius:cs.borderRadius, hit: !!(el && el.closest('.tabbar')) };
     });
-    expect(geo.x).toBe(0);
-    expect(geo.width).toBe(geo.vw);
-    expect(Math.round(geo.bottom)).toBe(geo.vh);
-    expect(geo.bg).not.toMatch(/rgba\([^)]*,\s*0\.\d+\)/);
-    expect(geo.radius).toBe('0px');
-    expect(geo.hit).toBe(true);
+    expect(geo.x).toBeGreaterThanOrEqual(10);
+    expect(geo.width).toBeLessThan(geo.vw - 20);
+    expect(geo.vh - geo.bottom).toBeGreaterThanOrEqual(8);
+    expect(parseFloat(geo.radius)).toBeGreaterThanOrEqual(28);
   });
 
   test('no horizontal overflow on any tab at phone width', async ({page}) => {

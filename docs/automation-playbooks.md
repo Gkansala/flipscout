@@ -131,24 +131,67 @@ It does not submit forms, click publish, read cookies, store passwords, or
 bypass login, captcha, rate limits, or marketplace rules.
 
 
-## Unified inbox
+## Unified inbox and sale alerts (v48)
 
-Inbox is checked by Muse worker jobs, not live push.
+Inbox is a bottom tab: Thrift, Queue, Listings, Inbox, Profit. More is the
+top right action on each page. Inbox filters are All, Messages, Offers, and
+Sales. Alerts are deduped in app events for message, offer, sale, and failed
+action. Repeat syncs must not create repeat alerts.
+
+Automatic checks: when the private sync setup is verified and the last check
+is stale, FlipScout queues one routine `inbox_sync` on load, focus, and
+visibility return. It never queues a second sync while one is queued or
+working. Cadence targets are Facebook and Poshmark 5 to 10 minutes, eBay,
+Mercari, and Grailed 10 to 15 minutes, and other connected channels 15 to 30
+minutes once access exists. When the app is closed, the scheduled worker cron
+must create or claim the recurring check with `tools/agent_worker.py submit`
+using the pairing code from its own secure instructions. Never put the pairing
+code in a job payload, result, log, or report.
+
+Priority: claim and run `inbox_reply` and offer actions first, then sale delist
+and other approved actions, then routine `inbox_sync` last.
+`tools/agent_worker.py` sorts claimed jobs by this priority and validates
+inbox results before completing them.
 
 - `inbox_sync` is read only. Check connected channels for buyer messages,
-  comments, bids, and offers. Never reply, accept, decline, counter, message,
-  buy, bid, or offer. Return `result.checkedAt`, `result.channelStatus`, and
-  `result.threads[]` with id, channel, itemId, itemTitle, buyerName,
-  listingUrl, threadUrl, unread, updatedAt, and full messages history
-  `{id,from,kind,text,offerAmount,status,at}`. Only verified history. If a
-  channel cannot be checked, return blocked or failed with plain reason.
-- Capability truth: Facebook uses Muse Messenger/Marketplace check when
-  available. eBay official messages/offers need OAuth/API approval, otherwise
-  assisted browser. Poshmark, Mercari, Craigslist, Whatnot, Grailed, StockX,
-  and GOAT are assisted checks unless approved API access exists. OfferUp and
-  Depop are not connected for Grayson as of v38.
-- `inbox_reply` carries Grayson approval for one exact action. Verify channel,
-  item, buyer, thread, and current offer first. Send `replyText` exactly, or
-  accept/decline only the current verified offer. If anything changed, stop
-  failed. Report done only after marketplace readback and return updated
-  `result.thread`. Queued in FlipScout is not sent.
+  comments, bids, offers, and verified sales. Never reply, accept, decline,
+  counter, message, buy, bid, or offer. Return `result.checkedAt`,
+  `result.channelStatus` with status working, needs_sign_in, blocked, or
+  not_connected, `result.threads[]`, and `result.sales[]` only for verified
+  sold, paid, or completed orders. Removed, expired, paused, pending, and out
+  of stock are never sales.
+- Canonical IDs are required when the marketplace supplies them: thread id
+  `channel:externalThreadId`, message id `channel:externalMessageId`, plus
+  `externalId`, `offerId`, and `externalOrderId`. Seller readback messages
+  echo `clientActionId` so FlipScout replaces the queued local copy instead of
+  duplicating it.
+- Offer status is actionable, accepted, declined, countered, expired,
+  withdrawn, or superseded, with `expiresAt` when supplied. Only actionable
+  offers show Accept, Decline, and Counter. Counter respects the item floor.
+- Capability truth: Facebook and Poshmark are checked first. eBay official
+  messages and offers need OAuth and API approval, otherwise assisted
+  browser. Mercari, Craigslist, Whatnot, Grailed, and StockX are assisted
+  checks unless approved API access exists. GOAT seller access is blocked at
+  Alias login. OfferUp is not connected until phone verification finishes.
+  Depop is not connected. A blocked or needs sign in channel keeps its old
+  threads and says so plainly at the top of Inbox.
+- `inbox_reply` carries Grayson approval for one exact action and a
+  `clientActionId`. Verify channel, item, buyer, thread, and current offerId
+  first. Send `replyText` exactly, or accept, decline, or counter only the
+  current verified offer. If the offer changed or expired, stop failed,
+  report plainly, and return the refreshed thread. Report done only after
+  marketplace readback and return updated `result.thread`. Queued in
+  FlipScout is not sent. A failed job marks the local message failed with
+  Retry and creates one failed alert.
+- Sale detection unifies private sync, `inventory_sync`, and inbox or order
+  events. A verified sale creates one sale alert, moves the item to Profit
+  once preserving boughtFor and fixUpCost, shows ship or pickup next step,
+  and queues `delist_everywhere` for other live channels with approval source
+  `sale_detection`. Verify delist readback per channel.
+- Push: the service worker handles push and notification click, and Inbox has
+  Enable notifications. Lock screen push is not live until a backend sender
+  with VAPID keys is configured and Grayson tests it on his phone. Until
+  then FlipScout says so plainly and relies on the Inbox badge, toast, and
+  alerts list. Optional subscription storage SQL is in
+  `supabase/push_subscriptions.sql`. Do not claim lock screen alerts are on
+  without a real delivered notification.

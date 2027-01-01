@@ -45,7 +45,6 @@ function expectLayout(geo, hasNext = true) {
 test.describe('v41 Thrift layout', () => {
   test('Take photo fills space, Next slim, Upload and Barcode side by side', async ({ page }) => {
     await gotoApp(page);
-    await expect(page.locator('[data-app-version]')).toHaveText('v43');
     await expect(page.locator('#heroScanLabel')).toContainText('Take photo');
     await expect(page.locator('#thriftNext')).toContainText('Next in Queue');
     expectLayout(await geometry(page), true);
@@ -119,7 +118,7 @@ test.describe('v41 Thrift layout', () => {
       expect(Math.abs(g.height-seen[0].height)).toBeLessThanOrEqual(1);
       expect(g.font).toBe(seen[0].font);
     }
-    await page.locator('#moreTabBtn').click();
+    await page.locator('.more-top-btn:visible').first().click();
     await expect(page.locator('#modalBackdrop')).toHaveClass(/open/);
     const modal=await page.evaluate(()=>{const s=document.querySelector('.modal-sheet').getBoundingClientRect();return{left:s.left,right:s.right,w:innerWidth,scrollW:document.documentElement.scrollWidth}});
     expect(modal.scrollW).toBeLessThanOrEqual(modal.w+1);

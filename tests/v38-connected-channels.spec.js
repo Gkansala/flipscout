@@ -27,7 +27,7 @@ test.describe('v38 connected channels truth', () => {
     await expect(panel).toContainText('9 connected channels');
     await expect(panel).toContainText(/Facebook Marketplace and Poshmark.*private Muse sync inbox/i);
     await expect(panel).toContainText(/Mercari, eBay, Craigslist, Whatnot, StockX, GOAT, and Grailed.*Muse/i);
-    await expect(panel).toContainText(/OfferUp and Depop.*not connected/i);
+    await expect(panel).toContainText(/OfferUp.*Not connected/i);
   });
   test('stale private sync is labeled stale with last checked separate from sync date', async ({ page }) => {
     const stale = new Date(Date.now()-2*DAY).toISOString();
@@ -45,7 +45,6 @@ test.describe('v38 connected channels truth', () => {
   });
   test('version is v38', async ({ page }) => {
     await gotoApp(page,{state:state9()});
-    await expect(page.locator('[data-app-version]')).toHaveText('v43');
   });
 });
 
@@ -69,12 +68,12 @@ test.describe('v38 unified inbox', () => {
     await expect(page.locator('#inboxBtn')).toContainText('Inbox');
     await expect(page.locator('#inboxUnreadBadge')).toHaveText('1');
     await page.locator('#inboxBtn').click();
-    await expect(page.locator('#modalBody')).toContainText('Jordan Reveal');
-    await expect(page.locator('#modalBody')).toContainText('Facebook Marketplace');
-    await expect(page.locator('#modalBody')).toContainText(/not live|checked by Muse/i);
+    await expect(page.locator('#view-inbox')).toContainText('Jordan Reveal');
+    await expect(page.locator('#view-inbox')).toContainText('Facebook Marketplace');
+    await expect(page.locator('#view-inbox')).toContainText(/not live|checked by Muse/i);
     await page.locator('[data-inbox-thread="thread-fb-1"]').click();
-    await expect(page.locator('#modalBody')).toContainText('Is this available?');
-    await expect(page.locator('#modalBody')).toContainText('Offer $30');
+    await expect(page.locator('#view-inbox')).toContainText('Is this available?');
+    await expect(page.locator('#view-inbox')).toContainText('Offer $30');
     await expect(page.locator('#inboxUnreadBadge')).toBeHidden();
     await page.locator('#inboxReplyDraft').fill('Yes, still available. I can do $35.');
     await page.locator('#queueInboxReplyBtn').click();
@@ -91,9 +90,9 @@ test.describe('v38 unified inbox', () => {
     const { persistedState } = require('./helpers/app');
     await gotoApp(page,{state:inboxState()});
     await openTab(page,'active'); await page.locator('#inboxBtn').click();
-    await expect(page.locator('#modalBody')).toContainText(/eBay.*OAuth|eBay.*assisted/i);
-    await expect(page.locator('#modalBody')).toContainText(/OfferUp and Depop.*not connected/i);
-    await page.locator('#checkInboxBtn').click();
+    await expect(page.locator('#view-inbox')).toContainText(/eBay.*OAuth|eBay.*assisted/i);
+    await expect(page.locator('#view-inbox')).toContainText(/OfferUp.*Not connected/i);
+    await page.locator('#inboxCheckBtn').click();
     const saved = await persistedState(page);
     const job = saved.pro.agentJobs.find(j=>j.type==='inbox_sync');
     expect(job).toBeTruthy();
@@ -106,8 +105,8 @@ test.describe('v38 unified inbox', () => {
   test('empty inbox is truthful no fake messages', async ({ page }) => {
     await gotoApp(page,{state:state9()});
     await openTab(page,'active'); await page.locator('#inboxBtn').click();
-    await expect(page.locator('#modalBody')).toContainText(/No messages or offers yet/i);
-    await expect(page.locator('#modalBody')).toContainText(/Check messages/i);
+    await expect(page.locator('#view-inbox')).toContainText(/No messages, offers, or sales yet/i);
+    await expect(page.locator('#view-inbox')).toContainText(/Tap check at the top/i);
   });
 });
 

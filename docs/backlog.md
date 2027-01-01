@@ -51,3 +51,16 @@ up only with a failing Playwright test first when behavior changes.
 - Backend push, shipping label, background removal, and hosted AI keys.
 - App Store native shell, privacy and support URLs, screenshots, review.
 - Extension store icons, privacy justification, and marketplace terms review.
+
+## Parked for a later version
+
+- Dropshipping supplier integration, Grayson idea Dec 31, 2026. Not v48.
+  Later design: supplier catalog import, product cost, shipping, and lead
+  time, margin guardrails, stock sync, order forwarding, returns handling,
+  and per marketplace policy checks before posting. Only post to marketplaces
+  that allow dropshipping for that product and seller account. No fake
+  inventory claims: stock, lead time, and shipping promises must come from
+  verified supplier data and refresh on a schedule.
+- Backend push sender with VAPID keys, subscription storage, and a real
+  iPhone delivery test. v48 ships the service worker handlers, permission UI,
+  badge, toast, and alerts list only.

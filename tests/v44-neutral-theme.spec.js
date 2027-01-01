@@ -17,7 +17,7 @@ test.describe('v47 neutral clean room theme (shipped v44)', () => {
   test('light off white gray black pill controls floating nav photo first cards', async ({ page }) => {
     test.skip(page.viewportSize().width > 500, 'phone geometry');
     await gotoApp(page, { initialStorage: { flipscout_theme_v1: 'light' } });
-    await expect(page.locator('[data-app-version]')).toHaveText('v47');
+    await expect(page.locator('[data-app-version]')).toHaveText('v48');
     expectLight(await styleOf(page, 'body'), 'body');
     const capture = await styleOf(page, '#heroScanLabel');
     expectNeutral(capture, 'capture');
@@ -69,7 +69,7 @@ test.describe('v47 neutral clean room theme (shipped v44)', () => {
 
   test('dark neutral black gray white no dark blue every page', async ({ page }) => {
     await gotoApp(page, { initialStorage: { flipscout_theme_v1: 'dark' } });
-    await expect(page.locator('[data-app-version]')).toHaveText('v47');
+    await expect(page.locator('[data-app-version]')).toHaveText('v48');
     expectDark(await styleOf(page, 'body'), 'body');
     expectDark(await styleOf(page, '#heroScanLabel'), 'capture');
     expectDark(await styleOf(page, '#heroUploadLabel'), 'upload');
@@ -92,7 +92,7 @@ test.describe('v47 neutral clean room theme (shipped v44)', () => {
     await page.locator('#modalCloseBtn').click();
     await openTab(page, 'sold');
     expectDark(await styleOf(page, '.card, .minimal-card'), 'profit');
-    await page.locator('#moreTabBtn').click();
+    await page.locator('.more-top-btn:visible').first().click();
     expectDark(await styleOf(page, '.more-sheet, .modal-sheet'), 'more');
   });
 

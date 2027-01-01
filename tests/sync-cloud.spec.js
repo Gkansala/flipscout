@@ -140,7 +140,7 @@ test.describe('bundled sync, cloud sync, outbox, and sync inbox', () => {
     cloudState.active = [];
     cloudState.sold = [];
     await gotoApp(page, { supabaseScript: fakeSupabaseScript({ session: cloudSession, cloudData: cloudState }) });
-    await page.locator('#moreTabBtn').click();
+    await page.locator('.more-top-btn:visible').first().click();
     await expect(page.locator('#modalBody')).toContainText('Cloud');
     await page.locator('#modalCloseBtn').click();
     await openTab(page, 'queue');
@@ -150,7 +150,7 @@ test.describe('bundled sync, cloud sync, outbox, and sync inbox', () => {
   test('cloud upsert strips Gemini key sync inbox and raw apiPhoto', async ({ page }) => {
     const cloudState = makeState();
     await gotoApp(page, { supabaseScript: fakeSupabaseScript({ session: cloudSession, cloudData: cloudState }) });
-    await page.locator('#moreTabBtn').click();
+    await page.locator('.more-top-btn:visible').first().click();
     await expect(page.locator('#modalBody')).toContainText('Cloud');
     await page.locator('#modalCloseBtn').click();
     await openTab(page, 'templates');
@@ -170,7 +170,7 @@ test.describe('bundled sync, cloud sync, outbox, and sync inbox', () => {
     await gotoApp(page, {
       supabaseScript: fakeSupabaseScript({ session: cloudSession, cloudData: cloudState, upsertError: { message: 'cloud unavailable' } }),
     });
-    await page.locator('#moreTabBtn').click();
+    await page.locator('.more-top-btn:visible').first().click();
     await expect(page.locator('#modalBody')).toContainText('Cloud');
     await page.locator('#modalCloseBtn').click();
     await openTab(page, 'templates');
@@ -189,7 +189,7 @@ test.describe('bundled sync, cloud sync, outbox, and sync inbox', () => {
       supabaseScript: fakeSupabaseScript({ session: cloudSession, cloudData: cloudState, cloudUpdatedAt: new Date(Date.now() - 60000).toISOString() }),
       initialStorage: { 'flipscout_user_cloud-user_data': localState },
     });
-    await page.locator('#moreTabBtn').click();
+    await page.locator('.more-top-btn:visible').first().click();
     await expect(page.locator('#modalBody')).toContainText('Cloud');
     await page.locator('#modalCloseBtn').click();
     await openTab(page, 'queue');

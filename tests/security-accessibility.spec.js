@@ -37,7 +37,7 @@ test.describe('security, accessibility, modal, and keyboard behavior', () => {
 
   test('modal traps Tab focus and Escape closes it', async ({ page }) => {
     await gotoApp(page);
-    await page.locator('#moreTabBtn').click();
+    await page.locator('.more-top-btn:visible').first().click();
     await page.locator('[data-more-action="settings"]').click();
     await expect(page.locator('#modalBackdrop')).toHaveClass(/open/);
     await expect(page.locator('#modalCloseBtn')).toBeFocused();
@@ -58,7 +58,7 @@ test.describe('security, accessibility, modal, and keyboard behavior', () => {
     await expect(page.locator('.tab-btn[data-tab="queue"]')).toContainText('Queue');
     await expect(page.locator('.tab-btn[data-tab="active"]')).toContainText('Listings');
     await expect(page.locator('.tab-btn[data-tab="sold"]')).toContainText('Profit');
-    await expect(page.locator('#moreTabBtn')).toContainText('More');
+    await expect(page.locator('.more-top-btn:visible').first()).toHaveAttribute('aria-label', 'More');
     await expect(page.locator('.tabbar')).not.toContainText('Templates');
     await expect(page.locator('#modeThriftBtn')).toHaveAttribute('role', 'tab');
     await expect(page.locator('#authGate')).toHaveAttribute('aria-modal', 'true');

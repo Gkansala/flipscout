@@ -2999,6 +2999,33 @@
       grid-template-rows:minmax(120px,1fr) 52px 64px!important;
     }
     .app-version{margin:calc(78px + var(--safe-bottom)) 0 0;line-height:1.5}
+
+    .inbox-channel-status{margin:4px 0 10px;padding:10px 14px;font-size:12.5px!important;border:1px solid var(--border);border-radius:18px;background:var(--surface);color:var(--text-muted);font-size:13px;line-height:1.45}
+    .inbox-channel-status strong{color:var(--text)}
+    .inbox-channel-status .channel-line{display:flex;justify-content:space-between;gap:10px;padding:2px 0}.tab-btn .tab-badge{background:var(--text)!important;color:var(--bg)!important}.tab-btn.active .tab-badge{background:var(--bg)!important;color:var(--text)!important;border-color:var(--text)!important}
+    .inbox-filters{display:flex;gap:7px;overflow-x:auto;padding:2px 0 12px;scrollbar-width:none}
+    .inbox-filter{flex:0 0 auto;min-height:40px;padding:8px 16px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-weight:750;cursor:pointer}
+    .inbox-filter.active{background:var(--selected-pill,var(--surface-2));border-color:var(--border-strong,var(--border))}
+    .inbox-list{display:grid;gap:9px;padding-bottom:18px}
+    .inbox-row{width:100%;text-align:left;display:grid;gap:3px;padding:14px;border:1px solid var(--border);border-radius:18px;background:var(--surface);color:var(--text);cursor:pointer}
+    .inbox-row.unread{border-color:var(--border-strong,var(--border));box-shadow:inset 3px 0 0 var(--text)}
+    .inbox-row-top{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+    .inbox-row-top strong{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .inbox-row time{flex:0 0 auto;color:var(--text-muted);font-size:12px}
+    .inbox-row-meta,.inbox-row-latest{color:var(--text-muted);font-size:13px;line-height:1.4;overflow-wrap:anywhere}
+    .inbox-row.unread .inbox-row-latest{color:var(--text);font-weight:650}
+    .inbox-empty{padding:28px 18px;text-align:center;color:var(--text-muted);border:1px dashed var(--border);border-radius:18px;background:var(--surface)}
+    .inbox-alerts-panel{margin-bottom:calc(110px + env(safe-area-inset-bottom,0px))}
+    .inbox-alert-row{padding:10px 0;border-top:1px solid var(--border);font-size:13px;line-height:1.45}
+    .inbox-alert-row:first-child{border-top:0}
+    .inbox-thread{display:grid;gap:8px;margin:12px 0}
+    .inbox-bubble{max-width:86%;padding:10px 12px;border-radius:18px;background:var(--surface-2);color:var(--text);line-height:1.45;overflow-wrap:anywhere}
+    .inbox-bubble.mine{justify-self:end;background:var(--primary-bg);color:var(--primary-text)}
+    .inbox-bubble small{display:block;margin-top:4px;opacity:.72;font-size:11px}
+    .inbox-bubble.failed{outline:1px solid var(--red,#d33)}
+    .inbox-offer-card{padding:14px;border:1px solid var(--border);border-radius:18px;background:var(--surface);margin:12px 0}
+    .inbox-composer{position:sticky;bottom:calc(92px + env(safe-area-inset-bottom,0px));display:flex;gap:8px;align-items:flex-end;padding:10px;border:1px solid var(--border);border-radius:18px;background:var(--surface);z-index:5}
+    .inbox-composer textarea{flex:1;min-height:44px;max-height:120px}
 </style>
 </head>
 <body>
@@ -3103,7 +3130,7 @@
     <!-- TAB 1: SCAN (CAMERA-FIRST AUTO-SCAN) -->
     <section class="view active" id="view-scan">
       <div class="app-top view-head-compact">
-        <h2 id="scanModeHeading">Thrift</h2>
+        <h2 id="scanModeHeading">Thrift</h2><div class="top-actions"><button type="button" class="top-icon-btn more-top-btn" data-top-action="more" aria-label="More"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button></div>
       </div>
       <div class="scan-mode-actions" role="tablist" aria-label="Scan type">
         <button type="button" class="mode-btn active" id="modeThriftBtn" role="tab" aria-selected="true">Item</button>
@@ -3410,7 +3437,7 @@
     <section class="view" id="view-queue">
       <div class="app-top view-head-compact">
         <h2>Queue <span class="view-count" id="queueCountLabel"></span></h2>
-        <div class="top-actions"><button type="button" class="top-icon-btn" id="queueAddQuickBtn" aria-label="Scan new item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" class="top-icon-btn" id="queueToolsBtn" aria-expanded="false" aria-controls="queueTools" aria-label="Queue tools"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button></div>
+        <div class="top-actions"><button type="button" class="top-icon-btn" id="queueAddQuickBtn" aria-label="Scan new item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" class="top-icon-btn" id="queueToolsBtn" aria-expanded="false" aria-controls="queueTools" aria-label="More"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button></div>
       </div>
       <div class="tools-panel" id="queueTools" hidden>
         <div class="tools-row">
@@ -3447,7 +3474,7 @@
     <section class="view" id="view-active">
       <div class="app-top view-head-compact">
         <h2>Listings <span class="view-count" id="activeCountLabel"></span></h2>
-        <div class="top-actions"><button type="button" class="top-icon-btn inbox-top-btn" id="inboxBtn" aria-label="Open messages and offers inbox">Inbox <span class="inbox-unread-badge" id="inboxUnreadBadge" style="display:none;">0</span></button></div>
+        <div class="top-actions"><button type="button" class="top-icon-btn inbox-top-btn" id="inboxBtn" aria-label="Open messages and offers inbox">Inbox <span class="inbox-unread-badge" id="inboxUnreadBadge" style="display:none;">0</span></button><button type="button" class="top-icon-btn more-top-btn" data-top-action="more" aria-label="More"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button></div>
       </div>
       <div class="compact-toolbar" id="activeFilterPills"></div>
       <div class="tools-panel" id="listingsTools" hidden>
@@ -3470,7 +3497,7 @@
     <!-- TAB 4: SOLD LEDGER & PROFIT -->
     <section class="view" id="view-sold">
       <div class="app-top view-head-compact">
-        <h2>Profit</h2>
+        <h2>Profit</h2><div class="top-actions"><button type="button" class="top-icon-btn more-top-btn" data-top-action="more" aria-label="More"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button></div>
       </div>
       <div class="profit-primary" id="kpiGrid"></div>
       <details class="profit-more" id="profitMoreStats">
@@ -3488,8 +3515,21 @@
       <div id="soldLedgerWrap"></div>
     </section>
 
+    <section class="view" id="view-inbox">
+      <div class="app-top view-head-compact"><h2>Inbox <span class="view-count" id="inboxCountLabel"></span></h2><div class="top-actions"><button type="button" class="top-icon-btn" id="inboxCheckBtn" aria-label="Check inbox now"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button><button type="button" class="top-icon-btn more-top-btn" data-top-action="more" aria-label="More"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button></div></div>
+      <div id="inboxChannelStatus" class="inbox-channel-status" aria-live="polite"></div>
+      <div class="inbox-filters" role="tablist" aria-label="Inbox filters">
+        <button type="button" class="inbox-filter active" data-inbox-filter="all" role="tab" aria-selected="true">All</button>
+        <button type="button" class="inbox-filter" data-inbox-filter="messages" role="tab" aria-selected="false">Messages</button>
+        <button type="button" class="inbox-filter" data-inbox-filter="offers" role="tab" aria-selected="false">Offers</button>
+        <button type="button" class="inbox-filter" data-inbox-filter="sales" role="tab" aria-selected="false">Sales</button>
+      </div>
+      <div id="inboxList" class="inbox-list"></div>
+      <details class="collapse-panel inbox-alerts-panel"><summary>Sale and message alerts</summary><div id="inboxAlertsPanel"></div></details>
+    </section>
+
     <section class="view" id="view-templates">
-      <div class="app-top view-head-compact"><h2>Templates</h2><div class="top-actions"><button type="button" class="top-icon-btn" data-top-action="more" aria-label="More options"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button></div></div>
+      <div class="app-top view-head-compact"><h2>Templates</h2><div class="top-actions"><button type="button" class="top-icon-btn more-top-btn" data-top-action="more" aria-label="More options"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button></div></div>
       <div class="card">
         <h3 class="card-title">Apply to item</h3>
         <div class="field"><label for="templateApplyItem">Queue or Listings item</label><select class="select" id="templateApplyItem"></select></div>
@@ -3511,7 +3551,7 @@
         <div class="pro-actions"><button type="button" class="btn btn-primary" id="saveTemplateBtn">Save template</button><button type="button" class="btn btn-secondary" id="cancelTemplateEditBtn" style="display:none;">Cancel edit</button></div>
       </details>
     </section>
-    <footer class="app-version" aria-label="FlipScout version">FlipScout <strong data-app-version>v47</strong></footer>
+    <footer class="app-version" aria-label="FlipScout version">FlipScout <strong data-app-version>v48</strong></footer>
   </div>
 
 
@@ -3542,16 +3582,17 @@
         <span class="tab-badge" id="badgeActive" style="display:none;">0</span>
         <span>Listings</span>
       </button>
+      <button type="button" class="tab-btn" data-tab="inbox" aria-label="Inbox">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        <span class="tab-badge" id="badgeInbox" style="display:none;">0</span>
+        <span>Inbox</span>
+      </button>
       <button type="button" class="tab-btn" data-tab="sold">
         <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
           <line x1="12" y1="1" x2="12" y2="23"/>
           <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
         </svg>
         <span>Profit</span>
-      </button>
-      <button type="button" class="tab-btn" id="moreTabBtn" aria-label="More">
-        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>
-        <span>More</span>
       </button>
     </div>
   </nav>
@@ -3670,7 +3711,7 @@
         }
       }
 
-      var APP_VERSION = 'v47';
+      var APP_VERSION = 'v48';
       var STORAGE_KEY = 'flipscout_state_v1';
       var CHANNEL_GROUPS = [
         { label: 'Local', channels: ['FB Marketplace', 'OfferUp', 'Craigslist', 'Local / Other'] },
@@ -3843,17 +3884,18 @@
       function defaultProState() {
         return {
           assumptions: { packaging: 2, taxRate: 0, returnRate: 5, returnCost: 12, minutes: 35, laborRate: 0, storageDays: 21, storagePerDay: 0.05, targetProfit: 25, targetRoi: 100 },
-          scanComps: [], offlineQueue: [], mileage: [], expenses: [], delistTasks: [], agentQueue: [], agentJobs: [], shelfScans: [], compCache: {}, linkedAccounts: {}, marketplaceDefaults: {}, haulItems: [], listingTemplates: [], templatesSeeded: false, skuSeq: 1000, deletedListingKeys: {}, soldListingKeys: {}, savedViews: [], inboxThreads: [], inboxLastCheckedAt: null, inboxChannelStatus: {}, notificationSettings: { stale:true, sold:true, jobFailed:true, syncStale:true }, errorLog: []
+          scanComps: [], offlineQueue: [], mileage: [], expenses: [], delistTasks: [], agentQueue: [], agentJobs: [], shelfScans: [], compCache: {}, linkedAccounts: {}, marketplaceDefaults: {}, haulItems: [], listingTemplates: [], templatesSeeded: false, skuSeq: 1000, deletedListingKeys: {}, soldListingKeys: {}, savedViews: [], inboxThreads: [], inboxLastCheckedAt: null, inboxChannelStatus: {}, notifications: [], inboxAutoCheckAt: null, pushSettings: { enabled:false, permission:'default', backendConfigured:false }, notificationSettings: { stale:true, sold:true, jobFailed:true, syncStale:true }, errorLog: []
         };
       }
       function ensureProState() {
         if (!state.pro || typeof state.pro !== 'object') state.pro = defaultProState();
         var d = defaultProState();
         state.pro.assumptions = Object.assign({}, d.assumptions, state.pro.assumptions || {});
-        ['scanComps','offlineQueue','mileage','expenses','delistTasks','agentQueue','agentJobs','shelfScans','savedViews','errorLog','inboxThreads'].forEach(function(k){ if (!Array.isArray(state.pro[k])) state.pro[k]=[]; });
+        ['scanComps','offlineQueue','mileage','expenses','delistTasks','agentQueue','agentJobs','shelfScans','savedViews','errorLog','inboxThreads','notifications'].forEach(function(k){ if (!Array.isArray(state.pro[k])) state.pro[k]=[]; });
         if (!state.pro.notificationSettings || typeof state.pro.notificationSettings !== 'object') state.pro.notificationSettings = { stale:true, sold:true, jobFailed:true, syncStale:true };
         if (!state.pro.compCache || typeof state.pro.compCache !== 'object') state.pro.compCache = {};
         if (!state.pro.inboxChannelStatus || typeof state.pro.inboxChannelStatus !== 'object' || Array.isArray(state.pro.inboxChannelStatus)) state.pro.inboxChannelStatus = {};
+        if (!state.pro.pushSettings || typeof state.pro.pushSettings !== 'object' || Array.isArray(state.pro.pushSettings)) state.pro.pushSettings = { enabled:false, permission:'default', backendConfigured:false };
         if (!state.pro.linkedAccounts || typeof state.pro.linkedAccounts !== 'object') state.pro.linkedAccounts = {};
         if (!state.pro.marketplaceDefaults || typeof state.pro.marketplaceDefaults !== 'object') state.pro.marketplaceDefaults = {};
         if (!Array.isArray(state.pro.haulItems)) state.pro.haulItems = [];
@@ -4075,7 +4117,7 @@
         });
         if (!clean.pro || typeof clean.pro !== 'object' || Array.isArray(clean.pro)) clean.pro = defaultProState();
         var pro = clean.pro;
-        ['scanComps','offlineQueue','mileage','expenses','delistTasks','agentQueue','agentJobs','shelfScans','haulItems','listingTemplates','inboxThreads'].forEach(function(k){
+        ['scanComps','offlineQueue','mileage','expenses','delistTasks','agentQueue','agentJobs','shelfScans','haulItems','listingTemplates','inboxThreads','notifications'].forEach(function(k){
           pro[k] = Array.isArray(pro[k]) ? pro[k].filter(function(x){ return x && typeof x === 'object' && !Array.isArray(x); }).slice(0, 2000) : [];
         });
         pro.haulItems.forEach(function(item){
@@ -4118,8 +4160,24 @@
             updatedAt: validTimestampOrNull(job.updatedAt || job.updated_at) || Date.now()
           };
         });
+        var seenJobs = {};
+        pro.agentJobs = pro.agentJobs.filter(function(job){
+          var key = job.id || job.remoteId || (job.payload && job.payload.idempotencyKey) || '';
+          if (!key) return true;
+          if (seenJobs[key]) return false;
+          seenJobs[key] = true;
+          if (job.remoteId) seenJobs[job.remoteId] = true;
+          return true;
+        });
         pro.inboxThreads = pro.inboxThreads.slice(0, 300).map(function(thread){ return normalizeInboxThread(thread); }).filter(Boolean);
+        var seenNotes = {};
+        pro.notifications = pro.notifications.slice(0, 300).map(function(note){ return normalizeNotification(note); }).filter(function(note){
+          if (!note || seenNotes[note.dedupeKey]) return false; seenNotes[note.dedupeKey] = true; return true;
+        }).sort(function(a,b){ return b.at - a.at; });
         pro.inboxLastCheckedAt = validTimestampOrNull(pro.inboxLastCheckedAt);
+        pro.inboxAutoCheckAt = validTimestampOrNull(pro.inboxAutoCheckAt);
+        if (!pro.pushSettings || typeof pro.pushSettings !== 'object' || Array.isArray(pro.pushSettings)) pro.pushSettings = { enabled:false, permission:'default', backendConfigured:false };
+        pro.pushSettings = { enabled:pro.pushSettings.enabled === true, permission:cleanText(pro.pushSettings.permission, 30) || 'default', backendConfigured:pro.pushSettings.backendConfigured === true };
         if (!pro.inboxChannelStatus || typeof pro.inboxChannelStatus !== 'object' || Array.isArray(pro.inboxChannelStatus)) pro.inboxChannelStatus = {};
         pro.shelfScans.forEach(function(scan){
           scan.id = cleanText(scan.id,160) || uid('shelf');
@@ -4397,6 +4455,10 @@
         op.inboxThreads=Object.values(threads).sort(function(a,b){return (b.updatedAt||0)-(a.updatedAt||0);});
         op.inboxLastCheckedAt=Math.max(ap.inboxLastCheckedAt||0,gp.inboxLastCheckedAt||0)||null;
         op.inboxChannelStatus=Object.assign({},gp.inboxChannelStatus||{},ap.inboxChannelStatus||{});
+        var noteMap={}; [].concat(gp.notifications||[],ap.notifications||[]).forEach(function(n){ if(n) noteMap[n.dedupeKey||n.id]=n; });
+        op.notifications=Object.values(noteMap).sort(function(a,b){return (b.at||0)-(a.at||0);});
+        op.inboxAutoCheckAt=Math.max(ap.inboxAutoCheckAt||0,gp.inboxAutoCheckAt||0)||null;
+        op.pushSettings=Object.assign({},gp.pushSettings||{},ap.pushSettings||{});
         op.linkedAccounts={};
         Array.from(new Set([].concat(Object.keys(gp.linkedAccounts||{}),Object.keys(ap.linkedAccounts||{})))).forEach(function(ch){
           var a=(ap.linkedAccounts||{})[ch], g=(gp.linkedAccounts||{})[ch];
@@ -5939,6 +6001,7 @@
         });
         if (tab === 'queue') { renderQueue(); checkAgentJobs(); }
         if (tab === 'active') { renderActive(); fetchPrivateSync(); }
+        if (tab === 'inbox') { renderInboxView(); checkAgentJobs(); maybeAutoInboxCheck(); }
         if (tab === 'sold') renderSold();
         if (tab === 'templates') renderTemplates();
         window.scrollTo({ top: 0, behavior: 'auto' });
@@ -6109,8 +6172,8 @@
         });
         document.getElementById('clearErrorLogBtn').addEventListener('click', function(){ ensureProState().errorLog=[]; saveState(); document.getElementById('errorLogPanel').innerHTML=errorLogHtml(); });
       }
-      document.getElementById('moreTabBtn').addEventListener('click', openMoreHub);
-      var inboxBtn = document.getElementById('inboxBtn'); if (inboxBtn) inboxBtn.addEventListener('click', function(){ openInbox(); checkAgentJobs(); });
+      var moreTabBtn = document.getElementById('moreTabBtn'); if (moreTabBtn) moreTabBtn.addEventListener('click', openMoreHub);
+      var inboxBtn = document.getElementById('inboxBtn'); if (inboxBtn) inboxBtn.addEventListener('click', function(){ switchTab('inbox'); });
       document.getElementById('queueTemplatesBtn').addEventListener('click', function () { switchTab('templates'); });
       document.getElementById('queuePrintSkuBtn').addEventListener('click', function () { openSkuSheet(state.queue, 'Queue'); });
       document.getElementById('listingsPrintSkuBtn').addEventListener('click', function () { openSkuSheet(state.active, 'Listings'); });
@@ -6188,8 +6251,11 @@
         ba.textContent = state.active.length;
         ba.style.display = state.active.length > 0 ? 'inline-flex' : 'none';
 
+        var unread = inboxUnreadCount();
         var inboxBadge = document.getElementById('inboxUnreadBadge');
-        if (inboxBadge) { var unread = inboxUnreadCount(); inboxBadge.textContent = unread > 99 ? '99+' : unread; inboxBadge.style.display = unread ? 'inline-flex' : 'none'; }
+        if (inboxBadge) { inboxBadge.textContent = unread > 99 ? '99+' : unread; inboxBadge.style.display = unread ? 'inline-flex' : 'none'; }
+        var tabInboxBadge = document.getElementById('badgeInbox');
+        if (tabInboxBadge) { tabInboxBadge.textContent = unread > 99 ? '99+' : unread; tabInboxBadge.style.display = unread ? 'inline-flex' : 'none'; }
         var pc = document.getElementById('passedCounterInline');
         if (pc) pc.textContent = (state.passedCount || 0) + ' items passed';
 
@@ -9166,7 +9232,8 @@
               var error = entry.status === 'failed' ? plainActivityError(entry.error || entry.message) : '';
               return '<div class="activity-channel"><span>' + esc(channelDisplayName(platform)) + price + link + (error ? '<br>' + esc(error) : '') + '</span><span>' + esc(plainChannelStatus(entry.status)) + '</span></div>';
             }).join('');
-            var approve = job.status === 'needs_approval' ? '<button type="button" class="btn btn-sm btn-primary" data-agent-approve="' + esc(job.id) + '">Approve</button>' : '';
+            var canApprove = job.status === 'needs_approval' || (job.status === 'queued' && isAiRefreshJob(job) && !jobApprovalGranted(job));
+            var approve = canApprove ? '<button type="button" class="btn btn-sm btn-primary" data-agent-approve="' + esc(job.id) + '">' + (job.status === 'queued' ? 'Approve queued batch' : 'Approve') + '</button>' : '';
             var failedPlatforms = (job.platforms || []).filter(function(platform){ return agentPlatformResult(job, platform).status === 'failed'; });
             var retry = failedPlatforms.length ? '<button type="button" class="btn btn-sm btn-primary" data-agent-retry="' + esc(job.id) + '">Try again</button>' : '';
             var details = channelRows || job.deliveryError ? '<details class="activity-details"><summary>Details</summary>' + channelRows +
@@ -9357,8 +9424,8 @@
       function mergeRemoteAgentJob(row) {
         if (!row || !row.client_job_id) return;
         var jobs = agentJobs();
-        var job = jobs.find(function(entry){ return entry.id === row.client_job_id || (row.id && entry.remoteId === row.id); });
         var payload = row.payload && typeof row.payload === 'object' ? stripAgentSecrets(row.payload) : {};
+        var job = jobs.find(function(entry){ return entry.id === row.client_job_id; }) || jobs.find(function(entry){ return (row.id && entry.remoteId === row.id) || (payload.idempotencyKey && entry.payload && entry.payload.idempotencyKey === payload.idempotencyKey && entry.type === (row.job_type || payload.type)); });
         if (!job) {
           job = {
             id: row.client_job_id,
@@ -9384,13 +9451,21 @@
           job.type = row.job_type || job.type;
           job.delivery = 'supabase';
           job.deliveryError = '';
-          if (!(job.pendingApprovalAt && row.status === 'needs_approval')) {
+          var terminal = ['done','failed'].indexOf(job.status) !== -1;
+          var regressing = ['queued','working','needs_approval'].indexOf(row.status) !== -1;
+          if (!(job.pendingApprovalAt && row.status === 'needs_approval') && !(terminal && regressing)) {
             job.status = row.status || job.status;
             job.result = row.result || job.result;
             job.error = row.error || '';
             if (row.status !== 'needs_approval') job.pendingApprovalAt = null;
           }
-          if (payload && Object.keys(payload).length) job.payload = payload;
+          if (payload && Object.keys(payload).length) {
+            var localApproval = job.payload && job.payload.approval;
+            job.payload = payload;
+            if (localApproval && localApproval.grantedAt && !(job.payload.approval && job.payload.approval.grantedAt)) {
+              job.payload.approval = Object.assign({}, job.payload.approval || {}, localApproval);
+            }
+          }
           if (Array.isArray(payload.platforms) && payload.platforms.length) job.platforms = payload.platforms.slice();
           job.updatedAt = Date.parse(row.updated_at || '') || Date.now();
         }
@@ -9406,7 +9481,7 @@
         }
         agentJobsPolling = true;
         try {
-          var localJobs = agentJobs().filter(function(job){ return job.delivery !== 'supabase' && job.status === 'queued'; });
+          var localJobs = agentJobs().filter(function(job){ return job.status === 'queued' && (job.delivery !== 'supabase' || !job.remoteId); });
           for (var i = 0; i < localJobs.length; i++) await submitAgentJob(localJobs[i]);
           var hash = await syncCodeHash(syncInboxState().code);
           var res = await sbClient.rpc('flipscout_get_agent_jobs', {
@@ -9419,6 +9494,7 @@
           saveState();
           renderAgentJobs();
           if (document.getElementById('view-queue').classList.contains('active')) renderQueue();
+          if (document.getElementById('view-inbox').classList.contains('active')) renderInboxView();
           if (options.manual) showToast('Activity updated.');
           return { checked: true, jobs: agentJobs().length };
         } catch (err) {
@@ -9456,7 +9532,7 @@
         job.updatedAt = now;
         applyAgentJobToItem(job);
         saveState(); renderAgentJobs(); renderQueue();
-        if (!sbClient || !job.remoteId) {
+        if (!sbClient) {
           job.delivery = 'local_outbox';
           job.deliveryError = 'Approval saved locally. It will send when the agent inbox is available.';
           saveState(); renderAgentJobs();
@@ -9464,6 +9540,8 @@
           return;
         }
         try {
+          if (!job.remoteId) await submitAgentJob(job);
+          if (!job.remoteId) throw new Error(job.deliveryError || 'Approval could not be sent yet.');
           var hash = await syncCodeHash(syncInboxState().code);
           var res = await sbClient.rpc('flipscout_update_agent_job', {
             p_sync_code_hash: hash,
@@ -9684,17 +9762,27 @@
         if (days >= 60) return days + 'd · ~' + Math.round(days / 30) + 'mo';
         return days + 'd';
       }
+      function jobApprovalGranted(job) {
+        return Boolean(job && ((job.payload && job.payload.approval && job.payload.approval.grantedAt) ||
+          (job.result && job.result.approval && job.result.approval.grantedAt)));
+      }
+      function isAiRefreshJob(job) {
+        if (!job || ['relist_stale','price_sync','delist_everywhere'].indexOf(job.type) === -1) return false;
+        var payload = job.payload || {};
+        return Boolean(payload.aiRefresh || payload.staleAutomation || /^AI refresh\b/i.test(job.title || '') || /^AI refresh\b/i.test(payload.title || ''));
+      }
       function activeAiRefreshJobs() {
         return agentJobs().filter(function (job) {
-          return job.payload && job.payload.aiRefresh &&
-            ['queued', 'working', 'needs_approval'].indexOf(job.status) !== -1;
+          return isAiRefreshJob(job) && ['queued', 'working', 'needs_approval'].indexOf(job.status) !== -1;
         });
       }
       function stuckAiRefreshJobs() {
         return activeAiRefreshJobs().filter(function (job) {
-          return job.status === 'needs_approval' &&
-            !(job.payload.approval && job.payload.approval.grantedAt) &&
-            !(job.result && job.result.approval && job.result.approval.grantedAt);
+          if (jobApprovalGranted(job)) return false;
+          if (job.status === 'queued' || job.status === 'needs_approval') return true;
+          // A claimed job gets time to finish. Only a stale working job is
+          // safe to approve and requeue for reclaim.
+          return job.status === 'working' && Date.now() - (job.updatedAt || job.createdAt || 0) > 45 * 60000;
         });
       }
       function aiRefreshPlan(strategy) {
@@ -9768,24 +9856,37 @@
             '<div class="pro-sub">Skipped · ' + esc(s.reason) + '</div></div>';
         }).join('');
         var stuck = stuckAiRefreshJobs();
-        var stuckHtml = stuck.length ? '<div class="drawer-section"><h3>Previous batch waiting for your approval</h3>' +
-          '<p class="drawer-meta">' + stuck.length + ' earlier job' + (stuck.length === 1 ? '' : 's') + ' (' + esc(stuck.map(function (j) { return plainActivityTitle(j); }).join(', ')) + ') stopped before publishing because approval was not recorded. Approving here grants it once, supersedes duplicates, and background help picks it up. Nothing new is queued.</p>' +
-          '<div class="drawer-actions"><button type="button" class="btn btn-primary" id="aiRefreshApproveStuckBtn">Approve queued batch</button></div></div>' : '';
-        var html = '<p class="drawer-meta">Stagnant means live 14d or more. Guardrails: max drop 15%, never below floor (cost + fees + shipping), 14d drop cooldown, 30d relist cooldown, duplicates flagged. Runs on device, no AI tokens. Approving the batch below is your approval to publish the refresh and price changes.</p>' +
-          stuckHtml +
+        var activeBatch = activeAiRefreshJobs();
+        var localOnly = stuck.some(function (j) { return j.delivery === 'local_outbox' || !j.remoteId; });
+        var batchHtml = '';
+        if (stuck.length) {
+          batchHtml = '<div class="drawer-section"><h3>Previous batch waiting for your approval</h3>' +
+            '<p class="drawer-meta"><b>' + esc(stuck.map(function (j) { return plainActivityTitle(j); }).join(', ')) + '</b>. ' + stuck.length + ' earlier job' + (stuck.length === 1 ? '' : 's') + ' already cover the listings below, so the new preview is 0 actions. Approval was not recorded on the old batch.' +
+            (localOnly ? ' It is saved on this phone and not sent to background help yet. Approving here records approval and sends it so background help can claim it.' : ' Approving here grants it once, supersedes duplicates, and background help picks it up.') +
+            ' Nothing new is queued.</p>' +
+            '<div class="drawer-actions"><button type="button" class="btn btn-primary" id="aiRefreshApproveStuckBtn">Approve queued batch</button><button type="button" class="btn btn-secondary" id="aiRefreshViewActivityBtn">View Activity</button></div></div>';
+        } else if (activeBatch.length) {
+          var working = activeBatch.some(function (j) { return j.status === 'working'; });
+          batchHtml = '<div class="drawer-section"><h3>AI refresh batch ' + (working ? 'working' : 'waiting') + '</h3>' +
+            '<p class="drawer-meta"><b>' + esc(activeBatch.map(function (j) { return plainActivityTitle(j); }).join(', ')) + '</b>. This batch is already approved and covers the listings below. Background help will write Done or Problem back to Activity.</p>' +
+            '<div class="drawer-actions"><button type="button" class="btn btn-primary" id="aiRefreshViewActivityBtn">View Activity</button></div></div>';
+        }
+        var html = batchHtml + '<div id="aiRefreshStatus" aria-live="polite"></div>' +
+          '<p class="drawer-meta">Stagnant means live 14d or more. Guardrails: max drop 15%, never below floor (cost + fees + shipping), 14d drop cooldown, 30d relist cooldown, duplicates flagged. Runs on device, no AI tokens. Approving the batch below is your approval to publish the refresh and price changes.</p>' +
           '<div class="drawer-section"><h3>Strategy</h3>' +
           strategyRadio('smart', 'AI choose per listing (recommended)') +
           strategyRadio('drop', 'Slight price drop') +
           strategyRadio('repost', 'Repost old listing') + '</div>' +
           '<div class="drawer-section"><h3>Preview batch · ' + plan.actions.length + ' actions</h3>' +
-          (rows || '<p class="drawer-meta">No stagnant listings need action right now.</p>') + skipRows + '</div>' +
-          '<div id="aiRefreshStatus" aria-live="polite"></div>' +
+          (rows || '<p class="drawer-meta">' + (activeBatch.length ? 'No new actions. The batch above already covers these listings.' : 'No stagnant listings need action right now.') + '</p>') + skipRows + '</div>' +
           '<div class="drawer-actions"><button type="button" class="btn btn-primary" id="aiRefreshApproveBtn"' + (plan.actions.length ? '' : ' disabled') + '>Approve batch (' + plan.actions.length + ')</button></div>';
         openModal('AI refresh stagnant listings', html);
         var root = document.getElementById('modalBody');
         root.querySelectorAll('[data-refresh-strategy]').forEach(function (radio) {
           radio.addEventListener('change', function () { openAiRefreshDrawer(radio.getAttribute('data-refresh-strategy')); });
         });
+        var viewActivityBtn = document.getElementById('aiRefreshViewActivityBtn');
+        if (viewActivityBtn) viewActivityBtn.addEventListener('click', function () { closeModal(); switchTab('queue'); var panel = document.getElementById('activityPanel'); if (panel) panel.open = true; checkAgentJobs(); });
         var stuckBtn = document.getElementById('aiRefreshApproveStuckBtn');
         if (stuckBtn) stuckBtn.addEventListener('click', async function () {
           if (stuckBtn.dataset.done) return;
@@ -11337,7 +11438,7 @@
         } finally { syncInboxPolling = false; }
       }
       function startSyncInboxPolling() {
-        function checkInboxes() { checkSyncInbox(); checkAgentJobs(); }
+        function checkInboxes() { checkSyncInbox().then(function(){ maybeAutoInboxCheck(); }); checkAgentJobs(); }
         setTimeout(checkInboxes, 2500);
         setInterval(function () { if (!document.hidden) checkInboxes(); }, 30000);
         document.addEventListener('visibilitychange', function () { if (!document.hidden) checkInboxes(); });
@@ -11438,7 +11539,8 @@
                 platform:channel, channel:channel, listingUrl:item.listingUrl, fees:estimateFeeForPlatform(channel, normalized.soldPrice || normalized.askPrice),
                 shipping:estimateShipping(channel, item.bulky, item.category), fixUpCost:item.fixUpCost || 0,
                 cleaningMinutes:item.cleaningMinutes || 0, listedAt:item.listedAt || normalized.listedAt, soldAt:normalized.soldAt || Date.now(),
-                photos:item.photos, channelStatus:item.channelStatus });
+                photos:item.photos, channelStatus:item.channelStatus, platforms:item.platforms, channelUrls:item.channelUrls });
+              applyVerifiedSale({ channel:channel, itemId:item.id, itemTitle:item.name, listingUrl:item.listingUrl, soldPrice:normalized.soldPrice || normalized.askPrice, status:'sold', soldAt:normalized.soldAt || Date.now() }, 'private_sync');
             } else if (found.listName === 'sold' && normalized.importStatus !== 'sold') {
               state.sold = state.sold.filter(function (x) { return x.id !== item.id; });
               normalized.id = item.id; normalized.boughtFor = hasRecordedCost(item) ? itemCost(item) : null; normalized.buyPrice = normalized.boughtFor; normalized.costKnown = hasRecordedCost(item);
@@ -11501,41 +11603,91 @@
         if (channel === 'GOAT') return 'GOAT: offers are checked by assisted browser. No live push.';
         return channelDisplayName(channel) + ': Muse assisted browser check for messages and offers. No live push.';
       }
-      function normalizeInboxMessage(message) {
+      function canonicalExternalId(channel, externalId, fallback) {
+        var ext = cleanText(externalId, 180);
+        if (ext) return ext.indexOf(channel + ':') === 0 ? ext : channel + ':' + ext;
+        return cleanText(fallback, 200) || '';
+      }
+      function normalizeNotification(note) {
+        if (!note || typeof note !== 'object' || Array.isArray(note)) return null;
+        var type = ['message','offer','sale','failed'].indexOf(note.type) !== -1 ? note.type : '';
+        if (!type) return null;
+        var dedupeKey = cleanText(note.dedupeKey, 300) || (type + ':' + simpleHash([note.channel,note.threadId,note.messageId,note.offerId,note.orderId,note.itemId,note.at].join('|')));
+        return {
+          id: cleanText(note.id, 200) || ('note-' + simpleHash(dedupeKey)),
+          dedupeKey: dedupeKey, type: type,
+          channel: PLATFORMS.indexOf(note.channel) !== -1 ? note.channel : '',
+          threadId: cleanText(note.threadId, 220), messageId: cleanText(note.messageId, 220),
+          offerId: cleanText(note.offerId, 220), orderId: cleanText(note.orderId, 220),
+          itemId: cleanText(note.itemId, 160), itemTitle: cleanListingTitle(note.itemTitle || '', 300),
+          buyerName: cleanText(note.buyerName, 160), amount: validMoneyOrNull(note.amount),
+          title: cleanText(note.title, 200), body: cleanText(note.body, 800),
+          nextStep: cleanText(note.nextStep, 300), unread: note.unread === true,
+          at: validTimestampOrNull(note.at) || Date.now()
+        };
+      }
+      function notifications() {
+        var pro = ensureProState();
+        if (!Array.isArray(pro.notifications)) pro.notifications = [];
+        return pro.notifications;
+      }
+      function addNotification(note, options) {
+        var next = normalizeNotification(note);
+        if (!next) return null;
+        var existing = notifications().find(function(n){ return n.dedupeKey === next.dedupeKey; });
+        if (existing) return existing;
+        notifications().unshift(next);
+        ensureProState().notifications = notifications().slice(0, 300);
+        if (!(options && options.quiet)) showToast(next.title || next.body || 'New FlipScout alert');
+        updateBadges();
+        return next;
+      }
+      function normalizeInboxMessage(message, channel) {
         if (!message || typeof message !== 'object' || Array.isArray(message)) return null;
         var text = cleanText(message.text || message.body || '', 4000);
         var offer = validMoneyOrNull(message.offerAmount != null ? message.offerAmount : message.offer);
         if (!text && offer == null) return null;
+        var at = validTimestampOrNull(message.at || message.createdAt) || Date.now();
+        var externalId = cleanText(message.externalId || message.externalMessageId, 180);
+        var id = cleanText(message.id, 220);
+        if (!id && externalId && channel) id = canonicalExternalId(channel, externalId);
+        if (!id) id = 'msg-' + simpleHash([channel,message.from,at,text,offer].join('|'));
+        var offerId = cleanText(message.offerId || message.externalOfferId, 180);
+        var expiresAt = validTimestampOrNull(message.expiresAt || message.offerExpiresAt);
+        var offerStatus = ['actionable','accepted','declined','countered','expired','withdrawn','superseded'].indexOf(message.offerStatus) !== -1 ? message.offerStatus : (offer != null ? 'actionable' : '');
+        if (offerStatus === 'actionable' && expiresAt && expiresAt <= Date.now()) offerStatus = 'expired';
         return {
-          id: cleanText(message.id, 200) || ('msg-' + simpleHash([message.from,message.at,text,offer].join('|'))),
+          id: id, externalId: externalId,
+          clientActionId: cleanText(message.clientActionId, 200),
           from: ['buyer','seller','system'].indexOf(message.from) !== -1 ? message.from : 'buyer',
           kind: ['message','offer','counter','accept','decline','system'].indexOf(message.kind) !== -1 ? message.kind : (offer != null ? 'offer' : 'message'),
           text: text || ('Offer ' + money(offer)),
-          offerAmount: offer,
+          offerAmount: offer, offerId: offerId, offerStatus: offerStatus, expiresAt: expiresAt,
           status: ['received','sent','queued','failed'].indexOf(message.status) !== -1 ? message.status : (message.from === 'seller' ? 'sent' : 'received'),
-          at: validTimestampOrNull(message.at || message.createdAt) || Date.now()
+          error: cleanText(message.error, 500), at: at
         };
       }
       function normalizeInboxThread(thread) {
         if (!thread || typeof thread !== 'object' || Array.isArray(thread)) return null;
         var channel = PLATFORMS.indexOf(thread.channel) !== -1 ? thread.channel : '';
         if (!channel) return null;
-        var messages = (Array.isArray(thread.messages) ? thread.messages : []).map(normalizeInboxMessage).filter(Boolean).slice(-200);
+        var messages = (Array.isArray(thread.messages) ? thread.messages : []).map(function(m){ return normalizeInboxMessage(m, channel); }).filter(Boolean).slice(-200);
         messages.sort(function(a,b){ return a.at - b.at; });
         var updated = validTimestampOrNull(thread.updatedAt) || (messages.length ? messages[messages.length-1].at : Date.now());
+        var externalId = cleanText(thread.externalId || thread.externalThreadId, 180);
+        var id = cleanText(thread.id, 220);
+        if (!id && externalId) id = canonicalExternalId(channel, externalId);
+        if (!id) id = 'thread-' + simpleHash([channel,thread.threadUrl,thread.listingUrl,thread.buyerName,thread.itemTitle].join('|'));
         return {
-          id: cleanText(thread.id, 200) || ('thread-' + simpleHash([channel,thread.threadUrl,thread.listingUrl,thread.buyerName,thread.itemTitle].join('|'))),
-          channel: channel,
+          id: id, externalId: externalId, channel: channel,
           itemId: cleanText(thread.itemId, 160),
           itemTitle: cleanListingTitle(thread.itemTitle || thread.title || 'Listing', 300),
           buyerName: cleanText(thread.buyerName || thread.buyer || 'Buyer', 160),
           listingUrl: thread.listingUrl ? safeHttpUrl(thread.listingUrl) : '',
           threadUrl: thread.threadUrl ? safeHttpUrl(thread.threadUrl) : '',
-          unread: thread.unread === true,
-          updatedAt: updated,
+          unread: thread.unread === true, updatedAt: updated,
           lastCheckedAt: validTimestampOrNull(thread.lastCheckedAt),
-          draft: cleanText(thread.draft, 4000),
-          messages: messages
+          draft: cleanText(thread.draft, 4000), messages: messages
         };
       }
       function inboxThreads() {
@@ -11543,7 +11695,31 @@
         if (!Array.isArray(pro.inboxThreads)) pro.inboxThreads = [];
         return pro.inboxThreads;
       }
-      function inboxUnreadCount() { return inboxThreads().filter(function(t){ return t.unread; }).length; }
+      function inboxUnreadCount() {
+        return inboxThreads().filter(function(t){ return t.unread; }).length +
+          notifications().filter(function(n){ return n.unread && n.type === 'sale'; }).length;
+      }
+      function notifyForInboxMessage(thread, message) {
+        if (!thread || !message || message.from !== 'buyer') return;
+        if (message.kind === 'offer' && message.offerAmount != null) {
+          addNotification({
+            dedupeKey:'offer:' + thread.channel + ':' + (message.offerId || message.externalId || message.id),
+            type:'offer', channel:thread.channel, threadId:thread.id, messageId:message.id, offerId:message.offerId || message.id,
+            itemId:thread.itemId, itemTitle:thread.itemTitle, buyerName:thread.buyerName, amount:message.offerAmount,
+            title:'Offer ' + money(message.offerAmount) + ' on ' + thread.itemTitle,
+            body:thread.buyerName + ' offered ' + money(message.offerAmount) + ' on ' + channelDisplayName(thread.channel) + '.',
+            unread:true, at:message.at
+          }, { quiet:true });
+        } else if (message.kind === 'message') {
+          addNotification({
+            dedupeKey:'message:' + thread.channel + ':' + (message.externalId || message.id),
+            type:'message', channel:thread.channel, threadId:thread.id, messageId:message.id,
+            itemId:thread.itemId, itemTitle:thread.itemTitle, buyerName:thread.buyerName,
+            title:'Message about ' + thread.itemTitle,
+            body:thread.buyerName + ': ' + message.text, unread:true, at:message.at
+          }, { quiet:true });
+        }
+      }
       function mergeInboxThreads(incoming, checkedAt) {
         var byId = {};
         inboxThreads().forEach(function(t){ byId[t.id] = t; });
@@ -11551,28 +11727,143 @@
           var next = normalizeInboxThread(raw);
           if (!next) return;
           var old = byId[next.id];
-          if (!old) { next.lastCheckedAt = checkedAt || Date.now(); inboxThreads().unshift(next); byId[next.id] = next; return; }
-          var seen = {};
-          old.messages.forEach(function(m){ seen[m.id] = true; });
+          if (!old) {
+            next.lastCheckedAt = checkedAt || Date.now();
+            inboxThreads().unshift(next); byId[next.id] = next;
+            next.messages.forEach(function(m){ notifyForInboxMessage(next, m); });
+            return;
+          }
+          var byMsgId = {}, byClient = {};
+          old.messages.forEach(function(m){ byMsgId[m.id] = m; if (m.clientActionId) byClient[m.clientActionId] = m; });
           var addedUnread = false;
           next.messages.forEach(function(m){
-            if (!seen[m.id]) { old.messages.push(m); if (m.from === 'buyer') addedUnread = true; }
+            var local = (m.clientActionId && byClient[m.clientActionId]) || byMsgId[m.id];
+            if (local) {
+              var wasQueued = local.status === 'queued';
+              Object.assign(local, m);
+              if (wasQueued && m.status === 'sent') local.status = 'sent';
+              byMsgId[local.id] = local;
+              return;
+            }
+            old.messages.push(m); byMsgId[m.id] = m;
+            if (m.from === 'buyer') addedUnread = true;
           });
           old.messages.sort(function(a,b){ return a.at - b.at; });
+          old.externalId = next.externalId || old.externalId;
           old.itemId = next.itemId || old.itemId; old.itemTitle = next.itemTitle || old.itemTitle;
           old.buyerName = next.buyerName || old.buyerName; old.listingUrl = next.listingUrl || old.listingUrl;
           old.threadUrl = next.threadUrl || old.threadUrl; old.updatedAt = Math.max(old.updatedAt || 0, next.updatedAt || 0);
           old.lastCheckedAt = checkedAt || Date.now();
           if (next.unread || addedUnread) old.unread = true;
+          old.messages.forEach(function(m){ notifyForInboxMessage(old, m); });
         });
         inboxThreads().sort(function(a,b){ return (b.updatedAt||0)-(a.updatedAt||0); });
         ensureProState().inboxThreads = inboxThreads().slice(0, 300);
+        updateBadges();
+      }
+      function saleNextStep(channel) {
+        return channel === 'FB Marketplace' ? 'Arrange pickup next. Other live channels are being delisted.' : 'Ship it next. Other live channels are being delisted.';
+      }
+      function queueSaleDelist(item, soldChannel, dedupeKey) {
+        var others = (item.platforms || []).filter(function(p){
+          return p !== soldChannel && (!item.channelStatus || !item.channelStatus[p] || item.channelStatus[p] === 'live');
+        });
+        if (!others.length) return null;
+        var existing = agentJobs().find(function(j){
+          return j.type === 'delist_everywhere' && j.payload && j.payload.saleDedupeKey === dedupeKey && ['queued','working','needs_approval'].indexOf(j.status) !== -1;
+        });
+        if (existing) return existing;
+        var payload = {
+          schema:'flipscout.delist_everywhere.v1', type:'delist_everywhere', action:'sale_detected_delist_others',
+          title:'Delist sold item everywhere else', itemId:item.id, itemTitle:item.name,
+          soldChannel:soldChannel, platforms:others, saleDedupeKey:dedupeKey,
+          channelUrls:item.channelUrls || {}, listingUrl:item.listingUrl || '',
+          approval:{ requiredBeforePublish:false, grantedAt:Date.now(), source:'sale_detection' },
+          idempotencyKey:'delist_everywhere:sale:' + simpleHash(dedupeKey),
+          instructions:[
+            'Verified sale on ' + soldChannel + '. Delist this exact item on the other listed channels only.',
+            'Verify each channel readback shows delisted, inactive, or absent before reporting done.',
+            'Never delete the sold channel record needed for shipping or pickup. Never message the buyer from this job.'
+          ]
+        };
+        var job = createAgentJob({ type:'delist_everywhere', itemId:item.id, title:'Delist sold item everywhere else', platforms:others, prompt:'FlipScout sale delist job\n' + JSON.stringify(payload, null, 2), payload:payload });
+        submitAgentJob(job);
+        return job;
+      }
+      function applyVerifiedSale(sale, source) {
+        if (!sale || typeof sale !== 'object') return null;
+        var status = String(sale.status || 'sold').toLowerCase();
+        if (['sold','completed','complete','paid'].indexOf(status) === -1) return null;
+        var channel = PLATFORMS.indexOf(sale.channel) !== -1 ? sale.channel : '';
+        if (!channel) return null;
+        var orderId = cleanText(sale.externalOrderId || sale.orderId, 180);
+        var item = null;
+        if (sale.itemId) item = state.active.find(function(i){ return i.id === sale.itemId; }) || state.sold.find(function(i){ return i.id === sale.itemId; });
+        if (!item && sale.listingUrl) item = state.active.find(function(i){
+          return i.listingUrl === sale.listingUrl || (i.channelUrls && Object.values(i.channelUrls).indexOf(sale.listingUrl) !== -1);
+        }) || state.sold.find(function(i){ return i.listingUrl === sale.listingUrl; });
+        if (!item && sale.itemTitle) item = state.active.find(function(i){ return i.name === sale.itemTitle; });
+        var dedupeKey = 'sale:' + channel + ':' + (orderId || (item ? item.id : simpleHash([sale.itemTitle,sale.soldPrice,sale.soldAt].join('|'))));
+        var already = notifications().some(function(n){ return n.dedupeKey === dedupeKey; });
+        var soldPrice = validMoneyOrNull(sale.soldPrice != null ? sale.soldPrice : sale.price) || (item ? (item.askPrice || 0) : 0);
+        var soldRecord = item && state.sold.find(function(i){ return i.id === item.id; });
+        if (item && !soldRecord) {
+          state.active = state.active.filter(function(i){ return i.id !== item.id; });
+          state.queue = state.queue.filter(function(i){ return i.id !== item.id; });
+          soldRecord = {
+            id:item.id, name:item.name, category:item.category, condition:item.condition, bulky:item.bulky,
+            buyPrice:hasRecordedCost(item) ? itemCost(item) : null, boughtFor:hasRecordedCost(item) ? itemCost(item) : null,
+            costKnown:hasRecordedCost(item), soldPrice:soldPrice, platform:channel, channel:channel,
+            listingUrl:item.listingUrl || sale.listingUrl || '', channelUrls:item.channelUrls || {},
+            platforms:item.platforms || [channel], channelStatus:Object.assign({}, item.channelStatus || {}),
+            fees:estimateFeeForPlatform(channel, soldPrice), shipping:estimateShipping(channel, item.bulky, item.category),
+            fixUpCost:item.fixUpCost || 0, cleaningMinutes:item.cleaningMinutes || 0,
+            listedAt:item.listedAt || null, soldAt:validTimestampOrNull(sale.soldAt) || Date.now(), photos:item.photos || []
+          };
+          soldRecord.channelStatus[channel] = 'sold';
+          state.sold.unshift(soldRecord);
+          try { recordSoldListingGuard(soldRecord); } catch (e) {}
+        }
+        var title = cleanListingTitle(sale.itemTitle || (item && item.name) || 'Listing', 300);
+        addNotification({
+          dedupeKey:dedupeKey, type:'sale', channel:channel, orderId:orderId,
+          itemId:item ? item.id : cleanText(sale.itemId, 160), itemTitle:title,
+          buyerName:cleanText(sale.buyerName, 160), amount:soldPrice,
+          title:'Sold on ' + channelDisplayName(channel),
+          body:title + ' sold for ' + money(soldPrice) + '. ' + saleNextStep(channel),
+          nextStep:saleNextStep(channel), unread:true, at:validTimestampOrNull(sale.soldAt) || Date.now()
+        }, { quiet:already });
+        if (item) queueSaleDelist(item, channel, dedupeKey);
+        saveState(); updateBadges(); renderQueue(); renderActive(); renderSold();
+        if (document.getElementById('view-inbox').classList.contains('active')) renderInboxView();
+        return soldRecord;
+      }
+      function applyInventoryJobResult(job) {
+        if (!job || job.type !== 'inventory_sync' || job.status !== 'done') return;
+        var result = job.result && typeof job.result === 'object' ? job.result : {};
+        if (Array.isArray(result.sales)) result.sales.forEach(function(sale){ applyVerifiedSale(sale, 'inventory_sync'); });
+        if (Array.isArray(result.listings)) result.listings.forEach(function(entry){
+          if (!entry || String(entry.status || '').toLowerCase() !== 'sold') return;
+          applyVerifiedSale(entry, 'inventory_sync');
+        });
+        if (result.channelStatus && typeof result.channelStatus === 'object') {
+          var status = ensureProState().inboxChannelStatus;
+          Object.keys(result.channelStatus).forEach(function(channel){
+            if (PLATFORMS.indexOf(channel) === -1) return;
+            var entry = result.channelStatus[channel] || {};
+            status[channel] = { status:cleanText(entry.status, 80), message:cleanText(entry.message || entry.error, 500), checkedAt:validTimestampOrNull(entry.checkedAt) || Date.now() };
+          });
+        }
       }
       function applyInboxJobResult(job) {
-        if (!job || ['inbox_sync','inbox_reply'].indexOf(job.type) === -1) return;
+        if (!job) return;
+        if (job.type === 'inventory_sync') { applyInventoryJobResult(job); return; }
+        if (['inbox_sync','inbox_reply'].indexOf(job.type) === -1) return;
         var result = job.result && typeof job.result === 'object' ? job.result : {};
         var checkedAt = validTimestampOrNull(result.checkedAt) || job.updatedAt || Date.now();
         if (Array.isArray(result.threads)) mergeInboxThreads(result.threads, checkedAt);
+        if (result.thread) mergeInboxThreads([result.thread], checkedAt);
+        if (Array.isArray(result.sales)) result.sales.forEach(function(sale){ applyVerifiedSale(sale, job.type); });
         if (result.channelStatus && typeof result.channelStatus === 'object') {
           var status = ensureProState().inboxChannelStatus;
           Object.keys(result.channelStatus).forEach(function(channel){
@@ -11582,112 +11873,338 @@
           });
         }
         if (job.type === 'inbox_sync' && job.status === 'done') ensureProState().inboxLastCheckedAt = checkedAt;
-        if (job.type === 'inbox_reply' && job.status === 'done' && result.thread) mergeInboxThreads([result.thread], checkedAt);
+        if (job.type === 'inbox_reply' && job.status === 'failed') {
+          var payload = job.payload || {};
+          var thread = inboxThreads().find(function(t){ return payload.thread && t.id === payload.thread.id; });
+          var message = thread && thread.messages.find(function(m){ return m.clientActionId && m.clientActionId === payload.clientActionId; });
+          if (message) { message.status = 'failed'; message.error = cleanText(job.error || result.summary || 'Reply failed', 500); }
+          addNotification({
+            dedupeKey:'failed:' + (payload.clientActionId || job.id), type:'failed',
+            channel:payload.thread ? payload.thread.channel : '', threadId:payload.thread ? payload.thread.id : '',
+            itemId:job.itemId || '', itemTitle:payload.thread ? payload.thread.itemTitle : '',
+            title:'Reply failed', body:'Reply failed: ' + cleanText(job.error || result.summary || 'Thread changed', 300),
+            unread:true, at:checkedAt
+          }, { quiet:true });
+        }
         updateBadges();
+        if (document.getElementById('view-inbox').classList.contains('active')) renderInboxView();
       }
-      async function queueInboxSync() {
+      function inboxCadenceMinutes(channel) {
+        if (channel === 'FB Marketplace' || channel === 'Poshmark') return 8;
+        if (['eBay','Mercari','Grailed'].indexOf(channel) !== -1) return 12;
+        return 20;
+      }
+      async function queueInboxSync(options) {
+        options = options || {};
         var channels = connectedChannels();
-        if (!channels.length) { showToast('Connect a selling account first.'); return null; }
+        if (!channels.length) { if (!options.automatic) showToast('Connect a selling account first.'); return null; }
+        var existing = agentJobs().find(function(j){ return j.type === 'inbox_sync' && ['queued','working'].indexOf(j.status) !== -1; });
+        if (existing) { if (!options.automatic) showToast('Message check already queued.'); return existing; }
+        var cadence = {};
+        channels.forEach(function(channel){ cadence[channel] = inboxCadenceMinutes(channel); });
         var payload = {
-          schema:'flipscout.inbox_sync.v1', type:'inbox_sync', title:'Check messages and offers', platforms:channels,
-          readOnly:true, approval:{ requiredBeforePublish:false, grantedAt:null },
+          schema:'flipscout.inbox_sync.v2', type:'inbox_sync', title:'Check messages and offers', platforms:channels,
+          readOnly:true, automatic:options.automatic === true, priority:'routine', cadenceMinutes:cadence,
+          approval:{ requiredBeforePublish:false, grantedAt:null },
           items: state.active.slice(0,100).map(channelJobPayloadItem),
           channelCapabilities: channels.map(function(channel){ return { channel:channel, capability:inboxCapability(channel) }; }),
-          resultSchema:'{summary, checkedAt, channelStatus:{channel:{status,message,checkedAt}}, threads:[{id,channel,itemId,itemTitle,buyerName,listingUrl,threadUrl,unread,updatedAt,messages:[{id,from,kind,text,offerAmount,status,at}]}]}',
+          resultSchema:'{summary, checkedAt, channelStatus:{channel:{status:working|needs_sign_in|blocked|not_connected,message,checkedAt}}, threads:[{id:channel:externalThreadId,externalId,channel,itemId,itemTitle,buyerName,listingUrl,threadUrl,unread,updatedAt,messages:[{id:channel:externalMessageId,externalId,clientActionId,from,kind,text,offerAmount,offerId,offerStatus,expiresAt,status,at}]}], sales:[{channel,externalOrderId,itemId,itemTitle,buyerName,soldPrice,status:sold,soldAt}]}',
           instructions:[
-            'Read only. Check connected channels for buyer messages, comments, bids, and offers tied to Grayson listings.',
+            'Read only. Check connected channels for buyer messages, comments, bids, offers, and verified sales tied to Grayson listings.',
             'Never reply, accept, decline, counter, message, buy, bid, or offer during inbox_sync. Do not reply to any buyer.',
-            'Return only verified threads and message or offer history you actually saw. No fake live data. If a channel cannot be checked, return channelStatus failed or blocked with plain reason.',
-            'Match each thread to FlipScout itemId when listing URL or exact title makes it clear. Preserve external thread id in thread.id when available.',
-            'Mark unread only when marketplace shows unread or message is newer than payload knownThreadIds updatedAt.',
+            'Return only verified threads, offers, and sales you actually saw. No fake live data. If a channel cannot be checked, return channelStatus needs_sign_in or blocked with plain reason and preserve old threads.',
+            'Use canonical IDs: thread id channel:externalThreadId, message id channel:externalMessageId, offerId and externalOrderId exactly as supplied by the marketplace. Echo clientActionId on seller readback messages.',
+            'Offer status must be actionable, accepted, declined, countered, expired, withdrawn, or superseded. Include expiresAt when the marketplace supplies it.',
+            'Removed, expired, paused, pending, and out of stock listings are not sales. Only return a sale when the marketplace verifies sold, paid, or completed.',
+            'Reply and offer action jobs have priority over this routine sync.',
             'Never store passwords, tokens, cookies, payment details, or private contact details beyond buyer display name needed for thread.'
           ],
-          knownThreadIds: inboxThreads().map(function(t){ return { id:t.id, channel:t.channel, updatedAt:t.updatedAt }; }),
+          knownThreadIds: inboxThreads().map(function(t){ return { id:t.id, externalId:t.externalId || '', channel:t.channel, updatedAt:t.updatedAt }; }),
           idempotencyKey:'inbox_sync:' + simpleHash(channels.join(',') + ':' + Math.floor(Date.now()/600000))
         };
+        ensureProState().inboxAutoCheckAt = Date.now();
         var job = await queueAgentJob({ type:'inbox_sync', title:'Check messages and offers', platforms:channels, prompt:'FlipScout inbox_sync job\n' + JSON.stringify(payload,null,2), payload:payload });
-        showToast(job && job.delivery === 'supabase' ? 'Checking messages. New chats will appear here.' : 'Message check saved here.');
+        if (!options.automatic) showToast(job && job.delivery === 'supabase' ? 'Checking messages. New chats will appear here.' : 'Message check saved here.');
         return job;
       }
-      async function queueInboxAction(thread, action, replyText, offerAmount) {
+      function maybeAutoInboxCheck() {
+        var pro = ensureProState();
+        if (!pro.syncInbox || !pro.syncInbox.setupVerifiedAt) return null;
+        var last = Math.max(pro.inboxLastCheckedAt || 0, pro.inboxAutoCheckAt || 0);
+        if (last && Date.now() - last < 8 * 60000) return null;
+        if (agentJobs().some(function(j){ return j.type === 'inbox_sync' && ['queued','working'].indexOf(j.status) !== -1; })) return null;
+        return queueInboxSync({ automatic:true });
+      }
+      function pendingInboxAction(thread, offerId) {
+        return agentJobs().find(function(j){
+          return j.type === 'inbox_reply' && ['queued','working'].indexOf(j.status) !== -1 && j.payload && j.payload.thread && j.payload.thread.id === thread.id &&
+            (!offerId || j.payload.offerId === offerId || j.payload.action === 'send_reply');
+        });
+      }
+      async function queueInboxAction(thread, action, replyText, offerAmount, offer) {
+        offer = offer || null;
+        var offerId = offer ? (offer.offerId || offer.id) : '';
+        var pending = pendingInboxAction(thread, offerId);
+        if (pending && (action !== 'send_reply' || pending.payload.action === 'send_reply')) { showToast('Already queued. No duplicate created.'); return pending; }
         var now = Date.now();
+        var clientActionId = 'act-' + simpleHash([thread.id,action,offerId,replyText,offerAmount,thread.messages.length].join('|')) + '-' + now.toString(36);
         var payload = {
-          schema:'flipscout.inbox_reply.v1', type:'inbox_reply', title:(action === 'send_reply' ? 'Reply' : action) + ' · ' + thread.itemTitle,
+          schema:'flipscout.inbox_reply.v2', type:'inbox_reply', title:(action === 'send_reply' ? 'Reply' : action.replace(/_/g,' ')) + ' · ' + thread.itemTitle,
           platforms:[thread.channel], action:action, replyText:replyText || '', offerAmount:offerAmount == null ? null : offerAmount,
-          thread:{ id:thread.id, channel:thread.channel, itemId:thread.itemId, itemTitle:thread.itemTitle, buyerName:thread.buyerName, listingUrl:thread.listingUrl, threadUrl:thread.threadUrl },
+          offerId:offerId, clientActionId:clientActionId, priority:'high',
+          thread:{ id:thread.id, externalId:thread.externalId || '', channel:thread.channel, itemId:thread.itemId, itemTitle:thread.itemTitle, buyerName:thread.buyerName, listingUrl:thread.listingUrl, threadUrl:thread.threadUrl },
           approval:{ requiredBeforePublish:false, grantedAt:now, source:'inbox_user_action' },
-          resultSchema:'{summary, checkedAt, thread:{id,channel,itemId,itemTitle,buyerName,listingUrl,threadUrl,unread,updatedAt,messages:[{id,from,kind,text,offerAmount,status,at}]}}',
+          resultSchema:'{summary, checkedAt, clientActionId, thread:{id,externalId,channel,itemId,itemTitle,buyerName,listingUrl,threadUrl,unread,updatedAt,messages:[{id,externalId,clientActionId,from,kind,text,offerAmount,offerId,offerStatus,expiresAt,status,at}]}}',
           instructions:[
-            'Grayson approved this exact inbox action in FlipScout. Verify channel, item, buyer, and thread before acting.',
+            'Grayson approved this exact inbox action in FlipScout. This job has priority over routine inbox sync. Verify channel, item, buyer, thread, and offerId before acting.',
             'For send_reply, send replyText exactly. Do not rewrite, add price promises, share contact details, or send anything else.',
-            'For accept_offer or decline_offer, act only on the current verified offer in this thread. If offer changed or expired, stop failed and report.',
-            'Report sent or completed only after marketplace readback shows the message or offer state. Return updated full thread history.',
+            'For accept_offer, decline_offer, or counter_offer, act only on the current verified offer with this offerId. If offer changed, expired, withdrawn, or superseded, stop failed, report plainly, and return refreshed thread.',
+            'Report sent or completed only after marketplace readback shows the message or offer state. Echo clientActionId on the readback seller message and return updated full thread history.',
             'Never store passwords, tokens, cookies, or payment details.'
           ],
-          idempotencyKey:'inbox_reply:' + simpleHash(thread.id + ':' + action + ':' + replyText + ':' + now)
+          idempotencyKey:'inbox_reply:' + clientActionId
         };
         if (action === 'send_reply') {
-          thread.messages.push({ id:'local-' + now, from:'seller', kind:'message', text:replyText, offerAmount:null, status:'queued', at:now });
+          thread.messages.push({ id:'local-' + clientActionId, externalId:'', clientActionId:clientActionId, from:'seller', kind:'message', text:replyText, offerAmount:null, offerId:'', offerStatus:'', expiresAt:null, status:'queued', error:'', at:now });
           thread.draft = ''; thread.updatedAt = now;
         }
         saveState(); updateBadges();
         var job = await queueAgentJob({ type:'inbox_reply', itemId:thread.itemId || '', title:payload.title, platforms:[thread.channel], prompt:'FlipScout inbox_reply job\n' + JSON.stringify(payload,null,2), payload:payload });
-        showToast(job && job.delivery === 'supabase' ? 'Reply queued. Not sent yet.' : 'Reply saved here. Not sent yet.');
+        showToast(job && job.delivery === 'supabase' ? 'Queued. Not sent yet.' : 'Saved here. Not sent yet.');
         return job;
       }
-      function openInbox(threadId) {
-        var threads = inboxThreads().slice().sort(function(a,b){ return (b.updatedAt||0)-(a.updatedAt||0); });
-        var channels = connectedChannels();
-        var checked = ensureProState().inboxLastCheckedAt;
-        var header = '<p class="pro-sub">Messages and offers in one place. Checked by Muse, not live.</p>' +
-          '<p class="pro-sub" style="margin-top:7px;">' + (checked ? 'Last checked ' + esc(new Date(checked).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})) + '.' : 'Not checked yet.') + ' Connected: ' + esc(channels.length ? joinChannelNames(channels) : 'none') + '.</p>' +
-          '<div class="pro-actions" style="margin:12px 0;"><button type="button" class="btn btn-primary" id="checkInboxBtn">Check messages</button><button type="button" class="btn btn-secondary" id="refreshInboxBtn">Refresh</button></div>';
-        var capability = '<details class="inbox-capability"><summary><strong>Account details</strong></summary><ul>' +
-          channels.map(function(channel){ var st = ensureProState().inboxChannelStatus[channel]; return '<li>' + esc(inboxCapability(channel)) + (st ? ' Last check: ' + esc(st.status || 'checked') + (st.message ? ' · ' + esc(st.message) : '') + '.' : '') + '</li>'; }).join('') +
-          '<li>OfferUp and Depop are not connected, so FlipScout cannot check them yet.</li></ul></details>';
-        if (threadId) {
-          var thread = threads.find(function(t){ return t.id === threadId; });
-          if (thread) {
-            thread.unread = false; saveState(); updateBadges();
-            var latestOffer = thread.messages.slice().reverse().find(function(m){ return m.kind === 'offer' && m.offerAmount != null; });
-            var chat = thread.messages.length ? thread.messages.map(function(m){
-              return '<div class="inbox-msg ' + (m.from === 'seller' ? 'seller' : '') + '">' +
-                (m.kind === 'offer' ? '<span class="inbox-offer">Offer ' + money(m.offerAmount) + '</span>' + (m.text && m.text !== 'Offer ' + money(m.offerAmount) ? '<br>' + esc(m.text) : '') : esc(m.text)) +
-                '<small>' + esc(m.from === 'seller' ? 'You' : thread.buyerName) + ' · ' + esc(new Date(m.at).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})) + (m.status === 'queued' ? ' · queued, not sent yet' : '') + '</small></div>';
-            }).join('') : '<p class="pro-sub">No messages yet.</p>';
-            openModal('Inbox · ' + thread.itemTitle, header +
-              '<button type="button" class="btn btn-sm btn-secondary" id="inboxBackBtn">All threads</button>' +
-              '<h3 style="margin:14px 0 3px;">' + esc(thread.itemTitle) + '</h3><p class="pro-sub">' + esc(channelDisplayName(thread.channel)) + ' · ' + esc(thread.buyerName) + (thread.threadUrl ? ' · <a href="' + esc(thread.threadUrl) + '" target="_blank" rel="noopener">Open marketplace thread</a>' : '') + '</p>' +
-              '<div class="inbox-chat">' + chat + '</div>' +
-              (latestOffer ? '<div class="pro-actions"><button type="button" class="btn btn-primary" id="acceptOfferBtn">Accept ' + money(latestOffer.offerAmount) + ' offer</button><button type="button" class="btn btn-secondary" id="declineOfferBtn">Decline offer</button></div>' : '') +
-              '<div class="field" style="margin-top:12px;"><label for="inboxReplyDraft">Reply draft</label><textarea class="textarea" id="inboxReplyDraft" rows="3" placeholder="Write your reply">' + esc(thread.draft || '') + '</textarea></div>' +
-              '<div class="pro-actions"><button type="button" class="btn btn-primary" id="queueInboxReplyBtn">Send reply</button></div>' +
-              '<p class="pro-sub" style="margin-top:8px;">Not sent until FlipScout confirms it.</p>' + capability);
-            document.getElementById('inboxBackBtn').addEventListener('click', function(){ openInbox(); });
-            document.getElementById('inboxReplyDraft').addEventListener('input', function(){ thread.draft = this.value; saveState(); });
-            document.getElementById('queueInboxReplyBtn').addEventListener('click', async function(){
-              var text = document.getElementById('inboxReplyDraft').value.trim();
-              if (!text) { showToast('Write a reply first.'); return; }
-              await queueInboxAction(thread, 'send_reply', text, null); openInbox(thread.id);
-            });
-            var accept = document.getElementById('acceptOfferBtn');
-            if (accept) accept.addEventListener('click', async function(){ await queueInboxAction(thread,'accept_offer','',latestOffer.offerAmount); openInbox(thread.id); });
-            var decline = document.getElementById('declineOfferBtn');
-            if (decline) decline.addEventListener('click', async function(){ await queueInboxAction(thread,'decline_offer','',latestOffer.offerAmount); openInbox(thread.id); });
-          }
-        } else {
-          var list = threads.length ? '<div class="inbox-thread-list">' + threads.map(function(t){
-            var last = t.messages[t.messages.length-1];
-            return '<button type="button" class="inbox-thread' + (t.unread ? ' unread' : '') + '" data-inbox-thread="' + esc(t.id) + '"><strong>' + esc(t.itemTitle) + (t.unread ? ' · unread' : '') + '</strong><span>' + esc(channelDisplayName(t.channel)) + ' · ' + esc(t.buyerName) + ' · ' + esc(new Date(t.updatedAt).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})) + '</span><span>' + esc(last ? last.text : 'No messages yet') + '</span></button>';
-          }).join('') + '</div>' : '<p class="pro-sub" style="margin-top:12px;"><strong>No messages or offers yet.</strong> Tap Check messages.</p>';
-          openModal('Inbox', header + list + capability);
-          document.querySelectorAll('[data-inbox-thread]').forEach(function(btn){ btn.addEventListener('click', function(){ openInbox(btn.getAttribute('data-inbox-thread')); }); });
-        }
-        var check = document.getElementById('checkInboxBtn');
-        if (check) check.addEventListener('click', async function(){ await queueInboxSync(); openInbox(threadId); });
-        var refresh = document.getElementById('refreshInboxBtn');
-        if (refresh) refresh.addEventListener('click', async function(){ await checkAgentJobs({manual:true}); openInbox(threadId); });
+      var inboxFilter = 'all';
+      var inboxOpenThreadId = '';
+      var inboxPushMessage = '';
+      function inboxTimeLabel(at) {
+        if (!at) return '';
+        return new Date(at).toLocaleString([], { month:'short', day:'numeric', hour:'numeric', minute:'2-digit' });
       }
+      function channelTruthRows() {
+        var rows = [];
+        var order = ['FB Marketplace','Poshmark','Mercari','eBay','Craigslist','Whatnot','StockX','GOAT','Grailed','OfferUp','Depop'];
+        var connected = connectedChannels();
+        order.forEach(function(channel){
+          var entry = ensureProState().inboxChannelStatus[channel] || {};
+          var label, detail = entry.message || '';
+          if (channel === 'OfferUp') { label = 'Not connected'; detail = 'phone verification still needed'; }
+          else if (channel === 'Depop') { label = 'Not connected'; detail = 'account not created yet'; }
+          else if (entry.status === 'needs_sign_in') label = 'Needs sign in';
+          else if (entry.status === 'blocked') label = 'Blocked';
+          else if (entry.status === 'not_connected') label = 'Not connected';
+          else if (connected.indexOf(channel) !== -1) label = 'Working';
+          else label = 'Not connected';
+          if (channel === 'GOAT' && label === 'Blocked' && !detail) detail = 'Alias login blocked';
+          if (!detail && channel === 'eBay') detail = 'assisted check, OAuth needed for official messages';
+          if (!detail && channel === 'FB Marketplace') detail = 'Messenger and Marketplace check';
+          if (!detail && channel === 'Poshmark') detail = 'comments and offers check';
+          rows.push({ channel:channel, label:label, detail:detail, checkedAt:entry.checkedAt || null });
+        });
+        return rows;
+      }
+      function renderInboxChannelStatus() {
+        var el = document.getElementById('inboxChannelStatus');
+        if (!el) return;
+        var checked = ensureProState().inboxLastCheckedAt;
+        var rows = channelTruthRows().filter(function(row){
+          return row.label !== 'Working' || ['FB Marketplace','Poshmark','eBay'].indexOf(row.channel) !== -1;
+        });
+        el.innerHTML = '<div><strong>Last checked</strong> ' + esc(checked ? inboxTimeLabel(checked) : 'not yet') + '. Checks run in the background, not live push.</div>' +
+          rows.map(function(row){
+            return '<div class="channel-line"><span>' + esc(channelDisplayName(row.channel)) + '</span><span><strong>' + esc(row.label) + '</strong>' + (row.detail ? ' · ' + esc(row.detail) : '') + '</span></div>';
+          }).join('') +
+          '<div class="pro-actions" style="margin-top:10px;"><button type="button" class="btn btn-sm btn-secondary" id="refreshInboxBtn">Refresh</button>' +
+          '<button type="button" class="btn btn-sm btn-secondary" id="enableNotificationsBtn">Enable notifications</button></div>' +
+          (inboxPushMessage ? '<p class="pro-sub" style="margin-top:8px;">' + esc(inboxPushMessage) + '</p>' : '');
+        document.getElementById('refreshInboxBtn').addEventListener('click', async function(){
+          await checkAgentJobs({ manual:true }); renderInboxView();
+        });
+        document.getElementById('enableNotificationsBtn').addEventListener('click', enableInboxNotifications);
+      }
+      async function enableInboxNotifications() {
+        var pro = ensureProState();
+        if (!('Notification' in window)) {
+          inboxPushMessage = 'Notifications are not available here. In app alerts and the Inbox badge still work.';
+          renderInboxView(); return;
+        }
+        var permission = Notification.permission;
+        if (permission === 'default' && Notification.requestPermission) {
+          try { permission = await Notification.requestPermission(); } catch (e) {}
+        }
+        pro.pushSettings.permission = permission;
+        pro.pushSettings.enabled = permission === 'granted';
+        if (permission === 'denied') inboxPushMessage = 'Notifications are blocked in browser settings. In app alerts and the Inbox badge still work.';
+        else if (permission === 'granted') inboxPushMessage = 'Permission granted. Lock screen alerts are not on yet because the backend sender is not configured. In app alerts and the Inbox badge work now.';
+        else inboxPushMessage = 'Notification permission was not granted. In app alerts and the Inbox badge still work.';
+        saveState(); renderInboxView();
+      }
+      function latestThreadOffer(thread) {
+        return thread.messages.slice().reverse().find(function(m){ return m.kind === 'offer' && m.offerAmount != null; }) || null;
+      }
+      function renderInboxAlerts() {
+        var el = document.getElementById('inboxAlertsPanel');
+        if (!el) return;
+        var notes = notifications().slice(0, 30);
+        el.innerHTML = notes.length ? notes.map(function(n){
+          return '<div class="inbox-alert-row"><strong>' + esc(n.title || n.type) + '</strong><br>' + esc(n.body) + '<br><span class="pro-sub">' + esc(inboxTimeLabel(n.at)) + '</span></div>';
+        }).join('') : '<p class="pro-sub">No alerts yet. New messages, offers, sales, and failed replies will show here once.</p>';
+      }
+      function renderInboxView() {
+        var listEl = document.getElementById('inboxList');
+        if (!listEl) return;
+        var threadOpen = Boolean(inboxOpenThreadId);
+        document.getElementById('inboxChannelStatus').style.display = threadOpen ? 'none' : '';
+        document.querySelector('.inbox-filters').style.display = threadOpen ? 'none' : '';
+        document.querySelector('.inbox-alerts-panel').style.display = threadOpen ? 'none' : '';
+        if (!threadOpen) { renderInboxChannelStatus(); renderInboxAlerts(); }
+        document.querySelectorAll('[data-inbox-filter]').forEach(function(btn){
+          var active = btn.getAttribute('data-inbox-filter') === inboxFilter;
+          btn.classList.toggle('active', active);
+          btn.setAttribute('aria-selected', String(active));
+        });
+        var count = document.getElementById('inboxCountLabel');
+        if (count) count.textContent = inboxThreads().length ? inboxThreads().length + ' threads' : '';
+        if (inboxOpenThreadId) { renderInboxThread(inboxOpenThreadId); return; }
+        var rows = [];
+        if (inboxFilter !== 'sales') {
+          inboxThreads().forEach(function(thread){
+            var offer = latestThreadOffer(thread);
+            if (inboxFilter === 'offers' && !offer) return;
+            if (inboxFilter === 'messages' && !thread.messages.some(function(m){ return m.kind === 'message'; })) return;
+            var last = thread.messages[thread.messages.length - 1];
+            rows.push({ at:thread.updatedAt, html:'<button type="button" class="inbox-row' + (thread.unread ? ' unread' : '') + '" data-inbox-thread="' + esc(thread.id) + '">' +
+              '<span class="inbox-row-top"><strong>' + esc(thread.itemTitle) + '</strong><time>' + esc(inboxTimeLabel(thread.updatedAt)) + '</time></span>' +
+              '<span class="inbox-row-meta">' + esc(channelDisplayName(thread.channel)) + ' · ' + esc(thread.buyerName) + (thread.unread ? ' · unread' : '') + '</span>' +
+              '<span class="inbox-row-latest">' + esc(inboxFilter === 'offers' && offer ? 'Offer ' + money(offer.offerAmount) + (offer.offerStatus ? ' · ' + offer.offerStatus : '') : (last ? last.text : 'No messages yet')) + '</span></button>' });
+          });
+        }
+        if (inboxFilter === 'all' || inboxFilter === 'sales') {
+          notifications().filter(function(n){ return n.type === 'sale'; }).forEach(function(n){
+            rows.push({ at:n.at, html:'<button type="button" class="inbox-row' + (n.unread ? ' unread' : '') + '" data-notification-id="' + esc(n.id) + '">' +
+              '<span class="inbox-row-top"><strong>' + esc(n.title) + '</strong><time>' + esc(inboxTimeLabel(n.at)) + '</time></span>' +
+              '<span class="inbox-row-meta">' + esc(channelDisplayName(n.channel)) + (n.buyerName ? ' · ' + esc(n.buyerName) : '') + (n.unread ? ' · unread' : '') + '</span>' +
+              '<span class="inbox-row-latest">' + esc(n.body) + '</span></button>' });
+          });
+        }
+        rows.sort(function(a,b){ return b.at - a.at; });
+        listEl.innerHTML = rows.length ? rows.map(function(r){ return r.html; }).join('') :
+          '<div class="inbox-empty"><strong>No ' + esc(inboxFilter === 'all' ? 'messages, offers, or sales' : inboxFilter) + ' yet.</strong><br>Tap check at the top. New buyer activity will land here.</div>';
+        listEl.querySelectorAll('[data-inbox-thread]').forEach(function(btn){
+          btn.addEventListener('click', function(){ inboxOpenThreadId = btn.getAttribute('data-inbox-thread'); renderInboxView(); });
+        });
+        listEl.querySelectorAll('[data-notification-id]').forEach(function(btn){
+          btn.addEventListener('click', function(){
+            var note = notifications().find(function(n){ return n.id === btn.getAttribute('data-notification-id'); });
+            if (note) { note.unread = false; saveState(); updateBadges(); }
+            switchTab('sold');
+          });
+        });
+      }
+      function offerFloorForThread(thread) {
+        var item = state.active.find(function(i){ return i.id === thread.itemId; }) || state.active.find(function(i){ return i.name === thread.itemTitle; });
+        if (!item) return null;
+        if (Number(item.floorPrice) > 0) return Number(item.floorPrice);
+        if (hasRecordedCost(item)) return Math.ceil(itemCost(item) + (item.fixUpCost || 0) + estimateFeeForPlatform(thread.channel, item.askPrice || 0) + estimateShipping(thread.channel, item.bulky, item.category));
+        return null;
+      }
+      function renderInboxThread(threadId) {
+        var listEl = document.getElementById('inboxList');
+        var thread = inboxThreads().find(function(t){ return t.id === threadId; });
+        if (!thread) { inboxOpenThreadId = ''; renderInboxView(); return; }
+        if (thread.unread) { thread.unread = false; saveState(); updateBadges(); }
+        var offer = latestThreadOffer(thread);
+        var pending = pendingInboxAction(thread, offer ? (offer.offerId || offer.id) : '');
+        var floor = offerFloorForThread(thread);
+        var chat = thread.messages.length ? thread.messages.map(function(m){
+          var label = m.kind === 'offer' ? 'Offer ' + money(m.offerAmount) + (m.offerStatus ? ' · ' + m.offerStatus.charAt(0).toUpperCase() + m.offerStatus.slice(1) : '') : m.text;
+          var meta = (m.from === 'seller' ? 'You' : thread.buyerName) + ' · ' + inboxTimeLabel(m.at);
+          if (m.status === 'queued') meta += ' · queued, not sent yet';
+          if (m.status === 'failed') meta += ' · failed' + (m.error ? ': ' + m.error : '');
+          if (m.expiresAt && m.kind === 'offer') meta += ' · expires ' + inboxTimeLabel(m.expiresAt);
+          return '<div class="inbox-bubble' + (m.from === 'seller' ? ' mine' : '') + (m.status === 'failed' ? ' failed' : '') + '">' + esc(label) +
+            (m.kind === 'offer' && m.text && m.text !== 'Offer ' + money(m.offerAmount) ? '<br>' + esc(m.text) : '') +
+            '<small>' + esc(meta) + '</small>' +
+            (m.status === 'failed' && m.clientActionId ? '<div class="pro-actions" style="margin-top:8px;"><button type="button" class="btn btn-sm btn-secondary" data-retry-inbox-action="' + esc(m.clientActionId) + '">Retry reply</button></div>' : '') +
+            '</div>';
+        }).join('') : '<p class="pro-sub">No messages yet.</p>';
+        var offerHtml = '';
+        if (offer && offer.offerStatus === 'actionable') {
+          offerHtml = '<div class="inbox-offer-card"><strong>Offer ' + money(offer.offerAmount) + '</strong>' +
+            (floor ? '<p class="pro-sub">Your floor is ' + money(floor) + '.</p>' : '') +
+            '<div class="pro-actions" style="margin-top:10px;">' +
+            '<button type="button" class="btn btn-primary" id="acceptOfferBtn"' + (pending ? ' disabled' : '') + '>Accept ' + money(offer.offerAmount) + '</button>' +
+            '<button type="button" class="btn btn-secondary" id="declineOfferBtn"' + (pending ? ' disabled' : '') + '>Decline</button>' +
+            '<button type="button" class="btn btn-secondary" id="counterOfferBtn"' + (pending ? ' disabled' : '') + '>Counter</button></div>' +
+            '<div id="counterOfferBox" hidden><div class="field" style="margin-top:12px;"><label for="counterOfferAmount">Counter amount</label>' +
+            '<input class="input" id="counterOfferAmount" type="number" min="1" step="1" inputmode="decimal" placeholder="' + esc(floor || '') + '"></div>' +
+            '<p class="pro-sub" id="counterOfferError" role="alert"></p>' +
+            '<div class="pro-actions"><button type="button" class="btn btn-primary" id="sendCounterBtn"' + (pending ? ' disabled' : '') + '>Send counter</button></div></div></div>';
+        } else if (offer) {
+          offerHtml = '<div class="inbox-offer-card"><strong>Offer ' + money(offer.offerAmount) + ' · ' + esc(offer.offerStatus || 'closed') + '</strong><p class="pro-sub">No actions on this offer.</p></div>';
+        }
+        listEl.innerHTML =
+          '<button type="button" class="btn btn-sm btn-secondary" id="inboxBackBtn">All threads</button>' +
+          '<div><h3 style="margin:14px 0 3px;">' + esc(thread.itemTitle) + '</h3>' +
+          '<p class="pro-sub">' + esc(channelDisplayName(thread.channel)) + ' · ' + esc(thread.buyerName) +
+          (thread.threadUrl ? ' · <a href="' + esc(thread.threadUrl) + '" target="_blank" rel="noopener">Open marketplace thread</a>' : '') + '</p></div>' +
+          '<div class="inbox-thread">' + chat + '</div>' + offerHtml +
+          '<div class="inbox-composer"><textarea class="textarea" id="inboxReplyDraft" rows="2" placeholder="Write your reply">' + esc(thread.draft || '') + '</textarea>' +
+          '<button type="button" class="btn btn-primary" id="queueInboxReplyBtn"' + (pending && pending.payload.action === 'send_reply' ? ' disabled' : '') + '>Send reply</button></div>' +
+          '<p class="pro-sub">Not sent until FlipScout confirms marketplace readback.</p>';
+        document.getElementById('inboxBackBtn').addEventListener('click', function(){ inboxOpenThreadId = ''; renderInboxView(); });
+        document.getElementById('inboxReplyDraft').addEventListener('input', function(){ thread.draft = this.value; saveState(); });
+        document.getElementById('queueInboxReplyBtn').addEventListener('click', async function(){
+          var text = document.getElementById('inboxReplyDraft').value.trim();
+          if (!text) { showToast('Write a reply first.'); return; }
+          this.disabled = true;
+          await queueInboxAction(thread, 'send_reply', text, null);
+          renderInboxView();
+        });
+        listEl.querySelectorAll('[data-retry-inbox-action]').forEach(function(btn){
+          btn.addEventListener('click', async function(){
+            var failed = thread.messages.find(function(m){ return m.clientActionId === btn.getAttribute('data-retry-inbox-action'); });
+            if (!failed) return;
+            btn.disabled = true;
+            thread.messages = thread.messages.filter(function(m){ return m !== failed; });
+            await queueInboxAction(thread, 'send_reply', failed.text, null);
+            renderInboxView();
+          });
+        });
+        var accept = document.getElementById('acceptOfferBtn');
+        if (accept) accept.addEventListener('click', async function(){ this.disabled = true; await queueInboxAction(thread,'accept_offer','',offer.offerAmount,offer); renderInboxView(); });
+        var decline = document.getElementById('declineOfferBtn');
+        if (decline) decline.addEventListener('click', async function(){ this.disabled = true; await queueInboxAction(thread,'decline_offer','',offer.offerAmount,offer); renderInboxView(); });
+        var counter = document.getElementById('counterOfferBtn');
+        if (counter) counter.addEventListener('click', function(){
+          document.getElementById('counterOfferBox').hidden = false;
+          document.getElementById('counterOfferAmount').focus();
+        });
+        var sendCounter = document.getElementById('sendCounterBtn');
+        if (sendCounter) sendCounter.addEventListener('click', async function(){
+          var amount = Number(document.getElementById('counterOfferAmount').value);
+          var errorEl = document.getElementById('counterOfferError');
+          if (!amount || amount <= 0) { errorEl.textContent = 'Enter a counter amount.'; return; }
+          if (floor && amount < floor) { errorEl.textContent = 'Below your floor ' + money(floor) + '. Counter at ' + money(floor) + ' or more.'; return; }
+          if (this.getAttribute('data-confirm-amount') !== String(amount)) {
+            this.setAttribute('data-confirm-amount', String(amount));
+            this.textContent = 'Confirm counter ' + money(amount);
+            errorEl.textContent = 'Tap again to confirm. Nothing sent yet.';
+            return;
+          }
+          this.disabled = true;
+          await queueInboxAction(thread,'counter_offer','',amount,offer);
+          renderInboxView();
+        });
+      }
+      function openInbox(threadId) {
+        inboxOpenThreadId = threadId || '';
+        switchTab('inbox');
+      }
+      document.querySelectorAll('[data-inbox-filter]').forEach(function(btn){
+        btn.addEventListener('click', function(){ inboxFilter = btn.getAttribute('data-inbox-filter'); inboxOpenThreadId = ''; renderInboxView(); });
+      });
+      var inboxCheckBtn = document.getElementById('inboxCheckBtn');
+      if (inboxCheckBtn) inboxCheckBtn.addEventListener('click', async function(){ await queueInboxSync(); renderInboxView(); });
 
       function renderLinkedAccounts() {
         var el = document.getElementById('linkedAccountsPanel');

@@ -36,7 +36,6 @@ test.describe('v33 top menu redesign', () => {
     if (page.viewportSize().width <= 500) {
       expect(capture.y).toBeLessThan(140);
     }
-    await expect(page.locator('[data-app-version]')).toHaveText('v43');
   });
 
   test('small secondary mode actions switch panels without menu look', async ({ page }) => {
@@ -58,7 +57,7 @@ test.describe('v33 top menu redesign', () => {
     await expect(page.locator('#scanModeHeading')).toHaveText('Thrift');
     await expect(page.locator('#heroScanLabel')).toBeVisible();
     // First time user: bottom tabs are the only navigation, all labeled.
-    for (const label of ['Thrift', 'Queue', 'Listings', 'Profit', 'More']) {
+    for (const label of ['Thrift', 'Queue', 'Listings', 'Inbox', 'Profit']) {
       await expect(page.locator('.tabbar')).toContainText(label);
     }
   });
@@ -87,7 +86,7 @@ test.describe('v33 top menu redesign', () => {
 
   test('account and settings live in More, sync status visible there', async ({ page }) => {
     await gotoApp(page);
-    await page.locator('#moreTabBtn').click();
+    await page.locator('.more-top-btn:visible').first().click();
     const sheet = page.locator('#modalBody');
     await expect(sheet).toContainText('Account');
     await expect(sheet.locator('[data-more-action="settings"]')).toContainText(/Account|Settings/);

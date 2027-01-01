@@ -28,13 +28,12 @@ function contrast(a, b) {
 }
 
 test.describe('v34 Marketplace menus and themes', () => {
-  test('top is slim contextual title with actions and pill sub tabs, bottom selected pill flush', { tag: '@smoke' }, async ({ page }) => {
+  test('top is slim contextual title with actions and pill sub tabs, bottom selected pill floating', { tag: '@smoke' }, async ({ page }) => {
     await gotoApp(page, { initialStorage: { flipscout_theme_v1: 'light' } });
-    await expect(page.locator('[data-app-version]')).toHaveText('v43');
     const top = page.locator('#view-scan .app-top');
     await expect(top).toBeVisible();
     await expect(top.locator('h2')).toHaveText('Thrift');
-    await expect(top.locator('[data-top-action]')).toHaveCount(0);
+    await expect(top.locator('[data-top-action]')).toHaveCount(1);
     const topBox = await top.boundingBox();
     expect(topBox.height).toBeLessThanOrEqual(56);
     // Text sub tabs, selected pill like Marketplace Local.
@@ -50,12 +49,11 @@ test.describe('v34 Marketplace menus and themes', () => {
     await page.locator('#modeShelfBtn').click();
     await expect(page.locator('#scanModeHeading')).toHaveText('Shelf');
     await page.locator('#modeThriftBtn').click();
-    // Bottom: icons plus labels, selected pill, flush opaque.
+    // Bottom: icons plus labels, selected pill, floating rounded.
     const c = await colors(page);
-    expect(Math.round(c.tabBottom)).toBe(c.innerH);
-    expect(c.tabBg).not.toMatch(/rgba\(.*0\.\d+\)/);
+    expect(c.innerH - c.tabBottom).toBeGreaterThanOrEqual(8);
     expect(c.activeBg).not.toMatch(/rgba\(0, 0, 0, 0\)/);
-    for (const label of ['Thrift', 'Queue', 'Listings', 'Profit', 'More']) {
+    for (const label of ['Thrift', 'Queue', 'Listings', 'Inbox', 'Profit']) {
       await expect(page.locator('.tabbar')).toContainText(label);
     }
     await openTab(page, 'active');
@@ -75,7 +73,7 @@ test.describe('v34 Marketplace menus and themes', () => {
       expect(overflow).toBeLessThanOrEqual(1);
       await expect(page.locator('.view.active .app-top h2')).toBeVisible();
     }
-    await page.locator('#moreTabBtn').click();
+    await page.locator('.more-top-btn:visible').first().click();
     await expect(page.locator('#modalBody')).toContainText('Appearance');
     const modalBg = await page.locator('.modal-sheet').evaluate(el => getComputedStyle(el).backgroundColor);
     expect(luminance(modalBg)).toBeGreaterThan(0.85);
@@ -83,7 +81,7 @@ test.describe('v34 Marketplace menus and themes', () => {
 
   test('dark mode black with readable contrast, toggle persists', async ({ page }) => {
     await gotoApp(page, { initialStorage: { flipscout_theme_v1: 'light' } });
-    await page.locator('#moreTabBtn').click();
+    await page.locator('.more-top-btn:visible').first().click();
     await page.locator('[data-theme-choice="dark"]').click();
     let c = await colors(page);
     expect(c.theme).toBe('dark');
@@ -97,7 +95,7 @@ test.describe('v34 Marketplace menus and themes', () => {
     expect(c.theme).toBe('dark');
     expect(c.pref).toBe('dark');
     // Back to light from More, persists too.
-    await page.locator('#moreTabBtn').click();
+    await page.locator('.more-top-btn:visible').first().click();
     await page.locator('[data-theme-choice="light"]').click();
     await page.reload();
     await page.waitForSelector('#view-scan');

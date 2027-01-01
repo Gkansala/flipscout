@@ -64,6 +64,7 @@ Security:
 """
 import argparse
 import gzip
+import http.client
 import hashlib
 import json
 import os
@@ -138,6 +139,91 @@ def load_result(args) -> dict | None:
     return strip_secrets(data)
 
 
+JOB_PRIORITY = {
+    "inbox_reply": 0,
+    "delist_everywhere": 1,
+    "post_everywhere": 2,
+    "relist_stale": 3,
+    "price_sync": 4,
+    "inventory_sync": 5,
+    "inbox_sync": 6,
+}
+
+
+def job_priority(job_type: str) -> int:
+    return JOB_PRIORITY.get(job_type or "", 50)
+
+
+def _canonical_id(value, channel: str) -> bool:
+    text = str(value or "")
+    return bool(text and ":" in text and text.split(":", 1)[0] and channel)
+
+
+def validate_inbox_result(result) -> list[str]:
+    """Validate worker inbox results before they can claim success.
+
+    Canonical external IDs are required so FlipScout can dedupe threads,
+    messages, offers, and sales across repeated checks. A result without
+    them is not verified history and must not be written as done.
+    """
+    errors: list[str] = []
+    if not isinstance(result, dict):
+        return ["result must be an object"]
+    threads = result.get("threads")
+    if threads is not None and not isinstance(threads, list):
+        errors.append("threads must be a list")
+        threads = []
+    for ti, thread in enumerate(threads or []):
+        if not isinstance(thread, dict):
+            errors.append(f"threads[{ti}] must be an object")
+            continue
+        channel = str(thread.get("channel") or "")
+        if not channel:
+            errors.append(f"threads[{ti}].channel is required")
+        if not thread.get("externalId"):
+            errors.append(f"threads[{ti}].externalId is required")
+        if not _canonical_id(thread.get("id"), channel):
+            errors.append(f"threads[{ti}].id must be canonical channel:externalThreadId")
+        messages = thread.get("messages") or []
+        if not isinstance(messages, list):
+            errors.append(f"threads[{ti}].messages must be a list")
+            continue
+        for mi, message in enumerate(messages):
+            if not isinstance(message, dict):
+                errors.append(f"threads[{ti}].messages[{mi}] must be an object")
+                continue
+            if not message.get("externalId") and not message.get("clientActionId"):
+                errors.append(f"threads[{ti}].messages[{mi}].externalId is required")
+            if message.get("externalId") and not _canonical_id(message.get("id"), channel):
+                errors.append(f"threads[{ti}].messages[{mi}].id must be canonical channel:externalMessageId")
+            if message.get("kind") == "offer" and not message.get("offerId"):
+                errors.append(f"threads[{ti}].messages[{mi}].offerId is required for offers")
+    thread = result.get("thread")
+    if isinstance(thread, dict):
+        errors.extend(validate_inbox_result({"threads": [thread]}))
+    for si, sale in enumerate(result.get("sales") or []):
+        if not isinstance(sale, dict) or not sale.get("externalOrderId"):
+            errors.append(f"sales[{si}].externalOrderId is required")
+        if isinstance(sale, dict) and str(sale.get("status") or "").lower() not in {"sold", "completed"}:
+            errors.append(f"sales[{si}].status must be verified sold")
+    return errors
+
+
+def validate_job_payload(job_type: str, payload) -> list[str]:
+    if not isinstance(payload, dict):
+        return ["payload must be an object"]
+    errors = []
+    if job_type == "inbox_sync" and payload.get("readOnly") is not True:
+        errors.append("inbox_sync payload must be readOnly")
+    if job_type == "inbox_reply":
+        if not payload.get("clientActionId"):
+            errors.append("inbox_reply payload.clientActionId is required")
+        approval = payload.get("approval") or {}
+        if not approval.get("grantedAt"):
+            errors.append("inbox_reply approval.grantedAt is required")
+    return errors
+
+
 class AgentWorkerClient:
     def __init__(self, code: str, url: str, anon_key: str):
         normalized = normalize_code(code)
@@ -153,39 +239,70 @@ class AgentWorkerClient:
         self.url = url.rstrip("/")
         self.anon_key = anon_key
 
+    @staticmethod
+    def _read_response(resp) -> bytes:
+        chunks = []
+        while True:
+            try:
+                chunk = resp.read1(65536) if hasattr(resp, "read1") else resp.read(65536)
+            except http.client.IncompleteRead as exc:
+                if exc.partial:
+                    chunks.append(exc.partial)
+                break
+            if not chunk:
+                break
+            chunks.append(chunk)
+        return b"".join(chunks)
+
     def rpc(self, name: str, body: dict):
         payload = {"p_sync_code_hash": self.code_hash, **body}
-        req = urllib.request.Request(
-            f"{self.url}/rest/v1/rpc/{name}",
-            data=json.dumps(payload).encode(),
-            method="POST",
-            headers={
-                "apikey": self.anon_key,
-                "Authorization": f"Bearer {self.anon_key}",
-                "Content-Type": "application/json",
-                "Accept-Encoding": "gzip",
-            },
-        )
-        try:
-            with urllib.request.urlopen(req, timeout=30) as resp:
-                raw = resp.read()
-                if resp.headers.get("Content-Encoding", "").lower() == "gzip":
-                    raw = gzip.decompress(raw)
+        last_incomplete = None
+        for attempt in range(2):
+            req = urllib.request.Request(
+                f"{self.url}/rest/v1/rpc/{name}",
+                data=json.dumps(payload).encode(),
+                method="POST",
+                headers={
+                    "apikey": self.anon_key,
+                    "Authorization": f"Bearer {self.anon_key}",
+                    "Content-Type": "application/json",
+                    # Large job lists have truncated with gzip in the worker.
+                    # Identity is slower but reliable; retry once if needed.
+                    "Accept-Encoding": "identity" if attempt else "gzip",
+                },
+            )
+            try:
+                with urllib.request.urlopen(req, timeout=30) as resp:
+                    raw = self._read_response(resp)
+                    encoding = resp.headers.get("Content-Encoding", "").lower()
+                if encoding == "gzip" and raw:
+                    try:
+                        raw = gzip.decompress(raw)
+                    except (OSError, EOFError) as exc:
+                        last_incomplete = exc
+                        continue
                 text = raw.decode().strip()
-                return json.loads(text) if text else None
-        except urllib.error.HTTPError as exc:
-            raw_detail = exc.read()
-            if exc.headers.get("Content-Encoding", "").lower() == "gzip":
+                if not text:
+                    return None
                 try:
-                    raw_detail = gzip.decompress(raw_detail)
-                except OSError:
-                    pass
-            detail = raw_detail.decode(errors="ignore")[:800]
-            raise SystemExit(
-                f"{name} failed HTTP {exc.code}: {detail}\n"
-                "If the function is missing, run supabase/agent_jobs.sql once "
-                "in the Supabase SQL Editor."
-            ) from exc
+                    return json.loads(text)
+                except json.JSONDecodeError as exc:
+                    last_incomplete = exc
+                    continue
+            except urllib.error.HTTPError as exc:
+                raw_detail = self._read_response(exc)
+                if exc.headers.get("Content-Encoding", "").lower() == "gzip":
+                    try:
+                        raw_detail = gzip.decompress(raw_detail)
+                    except OSError:
+                        pass
+                detail = raw_detail.decode(errors="ignore")[:800]
+                raise SystemExit(
+                    f"{name} failed HTTP {exc.code}: {detail}\n"
+                    "If the function is missing, run supabase/agent_jobs.sql once "
+                    "in the Supabase SQL Editor."
+                ) from exc
+        raise SystemExit(f"{name} response was incomplete after retry: {last_incomplete}")
 
 
 def print_json(value) -> None:
@@ -220,6 +337,16 @@ def main() -> int:
     list_parser = subparsers.add_parser("list", help="List recent jobs without claiming")
     add_common(list_parser)
     list_parser.add_argument("--limit", type=int, default=20)
+
+    submit_parser = subparsers.add_parser(
+        "submit", help="Submit a recurring or worker created job"
+    )
+    add_common(submit_parser)
+    submit_parser.add_argument("--job-type", required=True)
+    submit_parser.add_argument("--client-job-id", required=True)
+    submit_parser.add_argument("--payload-file")
+    submit_parser.add_argument("--payload-json")
+    submit_parser.add_argument("--payload-stdin", action="store_true")
 
     claim_parser = subparsers.add_parser(
         "claim", help="Atomically claim queued jobs and mark them working"
@@ -270,6 +397,25 @@ def main() -> int:
         )
         return 0
 
+    if args.command == "submit":
+        raw_payload = ""
+        if args.payload_file:
+            raw_payload = Path(args.payload_file).expanduser().read_text()
+        elif args.payload_json:
+            raw_payload = args.payload_json
+        elif args.payload_stdin:
+            raw_payload = sys.stdin.read()
+        payload = strip_secrets(json.loads(raw_payload or "{}"))
+        errors = validate_job_payload(args.job_type, payload)
+        if errors:
+            raise SystemExit("Invalid job payload: " + "; ".join(errors))
+        print_json(client.rpc("flipscout_submit_agent_job", {
+            "p_client_job_id": args.client_job_id,
+            "p_job_type": args.job_type,
+            "p_payload": payload,
+        }))
+        return 0
+
     if args.command == "claim":
         jobs = client.rpc(
             "flipscout_claim_agent_jobs",
@@ -278,6 +424,8 @@ def main() -> int:
                 "p_limit": max(1, min(args.limit, 10)),
             },
         )
+        if isinstance(jobs, list):
+            jobs = sorted(jobs, key=lambda job: (job_priority(job.get("job_type") or (job.get("payload") or {}).get("type")), str(job.get("created_at") or "")))
         print_json(jobs)
         return 0
 
@@ -285,6 +433,10 @@ def main() -> int:
         raise SystemExit("Pass --job-id or --client-job-id.")
 
     result = load_result(args)
+    if result and args.status == "done" and ("threads" in result or "thread" in result or "sales" in result):
+        errors = validate_inbox_result(result)
+        if errors:
+            raise SystemExit("Invalid inbox result: " + "; ".join(errors))
     summary = getattr(args, "summary", "")
     if summary:
         result = {**(result or {}), "summary": summary}

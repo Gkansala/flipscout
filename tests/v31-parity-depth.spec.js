@@ -4,7 +4,7 @@ const { gotoApp, makeState, openListingsTools, enterSelectMode, openTab, persist
 test.describe('v31 competitor parity depth', () => {
   test('More hub exposes analytics saved views notifications help privacy support onboarding and error log', async ({page}) => {
     await gotoApp(page);
-    await page.locator('#moreTabBtn').click();
+    await page.locator('.more-top-btn:visible').first().click();
     const modal=page.locator('#modalBody');
     await expect(modal).toContainText('Analytics');
     await expect(modal).toContainText('Sell through');
@@ -54,7 +54,7 @@ test.describe('v31 competitor parity depth', () => {
 
   test('inventory and accounting exports are available from More', async ({page}) => {
     await gotoApp(page);
-    await page.locator('#moreTabBtn').click();
+    await page.locator('.more-top-btn:visible').first().click();
     await page.locator('#modalBody details:has(#exportInventoryCsvBtn) > summary').click();
     await expect(page.locator('#exportInventoryCsvBtn')).toBeVisible();
     await expect(page.locator('#exportAccountingCsvBtn')).toBeVisible();
@@ -65,7 +65,7 @@ test.describe('v31 competitor parity depth', () => {
   test('local error monitoring records errors without secrets', async ({page}) => {
     await gotoApp(page);
     await page.evaluate(()=>window.dispatchEvent(new ErrorEvent('error',{message:'Parity test error TEST_GEMINI_SECRET_DO_NOT_EXPORT'})));
-    await page.locator('#moreTabBtn').click();
+    await page.locator('.more-top-btn:visible').first().click();
     await expect(page.locator('#errorLogPanel')).toContainText('Parity test error');
     await expect(page.locator('#errorLogPanel')).not.toContainText('TEST_GEMINI_SECRET_DO_NOT_EXPORT');
   });

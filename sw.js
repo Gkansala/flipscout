@@ -1,4 +1,4 @@
-const CACHE_NAME = 'flipscout-cache-v47';
+const CACHE_NAME = 'flipscout-cache-v48';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (event) => {
@@ -27,4 +27,27 @@ self.addEventListener('fetch', (event) => {
     }
     return resp;
   })));
+});
+
+self.addEventListener('push', (event) => {
+  let data = {};
+  try { data = event.data ? event.data.json() : {}; } catch (e) { data = { body: event.data ? event.data.text() : '' }; }
+  const title = data.title || 'FlipScout';
+  const options = {
+    body: data.body || 'New message, offer, or sale in FlipScout.',
+    icon: './icon-192.png',
+    badge: './icon-192.png',
+    data: { url: data.url || './#inbox' },
+  };
+  event.waitUntil(self.registration.showNotification(title, options));
+});
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const target = (event.notification.data && event.notification.data.url) || './#inbox';
+  event.waitUntil(clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
+    for (const client of list) {
+      if ('focus' in client) { client.navigate(target); return client.focus(); }
+    }
+    return clients.openWindow(target);
+  }));
 });

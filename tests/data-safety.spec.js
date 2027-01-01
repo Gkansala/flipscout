@@ -25,7 +25,7 @@ test.describe('storage, secrets, and sync outbox', () => {
 
   test('backup export strips Gemini key, sync inbox, and raw apiPhoto data', { tag: '@smoke' }, async ({ page }) => {
     await gotoApp(page);
-    await page.locator('#moreTabBtn').click();
+    await page.locator('.more-top-btn:visible').first().click();
     await page.locator('[data-more-action="settings"]').click();
     await expect(page.locator('#exportBackupBtn')).toBeVisible();
 

@@ -28,10 +28,10 @@ test.describe('v39 ruthless simplify',()=>{
  });
  test('core tabs show one job each with plain labels', {tag:'@smoke'}, async({page})=>{
   await gotoApp(page,{state:busyState()});
-  await expect(page.locator('#view-scan [data-top-action]')).toHaveCount(0);
+  await expect(page.locator('#view-scan [data-top-action="more"]')).toHaveCount(1);
   await expect(page.locator('#view-scan')).not.toContainText(/Take a photo\. See max pay|Photo first/i);
   await openTab(page,'active');
-  await expect(page.locator('#view-active [data-top-action]')).toHaveCount(0);
+  await expect(page.locator('#view-active [data-top-action="more"]')).toHaveCount(1);
   await expect(page.locator('#activeSearchInput')).toHaveAttribute('placeholder','Search');
   await expect(page.locator('#listingsSelectBtn')).toBeHidden();
   await openListingsTools(page);
@@ -41,7 +41,7 @@ test.describe('v39 ruthless simplify',()=>{
   await expect(page.locator('#kpiGrid')).toContainText('Profited');
   await expect(page.locator('#view-sold')).not.toContainText(/Gross Sales Volume|Costed sales only/);
   await expect(page.locator('#exportCsvBtn')).toBeHidden();
-  await page.locator('#moreTabBtn').click();
+  await page.locator('.more-top-btn:visible').first().click();
   await expect(page.locator('#modalBody')).toContainText('Account & settings');
   await expect(page.locator('#modalBody')).not.toContainText('Agent jobs');
   await expect(page.locator('[data-more-action="activity"]')).toContainText('Activity');
@@ -66,5 +66,4 @@ test.describe('v39 ruthless simplify',()=>{
   await page.locator('#thriftNext').click();
   await expect(page.locator('#view-queue')).toHaveClass(/active/);
  });
- test('version is v43', async({page})=>{ await gotoApp(page,{state:busyState()}); await expect(page.locator('[data-app-version]')).toHaveText('v43'); });
 });

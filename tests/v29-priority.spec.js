@@ -200,7 +200,7 @@ test.describe('v29 data truth, safety, economics, and UX simplification', () => 
     await expect(page.locator('.tabbar')).toContainText('Queue');
     await expect(page.locator('.tabbar')).toContainText('Listings');
     await expect(page.locator('.tabbar')).toContainText('Profit');
-    await expect(page.locator('.tabbar')).toContainText('More');
+    await expect(page.locator('.tabbar')).toContainText('Inbox');
     await expect(page.locator('.tabbar')).not.toContainText('Templates');
 
     await openTab(page, 'queue');
@@ -208,7 +208,7 @@ test.describe('v29 data truth, safety, economics, and UX simplification', () => 
     await page.locator('#queueTemplatesBtn').click();
     await expect(page.locator('#view-templates')).toHaveClass(/active/);
     await page.locator('.tab-btn[data-tab="scan"]').click();
-    await page.locator('#moreTabBtn').click();
+    await page.locator('.more-top-btn:visible').first().click();
     await page.locator('[data-more-action="templates"]').click();
     await expect(page.locator('#view-templates')).toHaveClass(/active/);
   });
