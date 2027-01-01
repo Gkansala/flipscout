@@ -3,7 +3,7 @@
 Clean room playbooks for the Muse worker and the assisted browser extension.
 Never store marketplace passwords, tokens, cookies, or payment details in
 FlipScout, job payloads, extension storage, or results. Stop before publish
-unless the job payload approval grantedAt is set. Delist sold items promptly.
+unless approval grantedAt is set in the job payload or in result.approval (in app Approve records it there). AI refresh Approve batch grants approval in the payload, so price_sync and relist_stale execute without a second approval stop. Delist sold items promptly.
 Write per channel status and URL back after each channel. Retry failed
 channels only.
 

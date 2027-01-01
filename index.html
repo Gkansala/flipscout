@@ -3511,7 +3511,7 @@
         <div class="pro-actions"><button type="button" class="btn btn-primary" id="saveTemplateBtn">Save template</button><button type="button" class="btn btn-secondary" id="cancelTemplateEditBtn" style="display:none;">Cancel edit</button></div>
       </details>
     </section>
-    <footer class="app-version" aria-label="FlipScout version">FlipScout <strong data-app-version>v46</strong></footer>
+    <footer class="app-version" aria-label="FlipScout version">FlipScout <strong data-app-version>v47</strong></footer>
   </div>
 
 
@@ -3670,7 +3670,7 @@
         }
       }
 
-      var APP_VERSION = 'v46';
+      var APP_VERSION = 'v47';
       var STORAGE_KEY = 'flipscout_state_v1';
       var CHANNEL_GROUPS = [
         { label: 'Local', channels: ['FB Marketplace', 'OfferUp', 'Craigslist', 'Local / Other'] },
@@ -9255,7 +9255,7 @@
             'Use official API route only when connected and approved. Otherwise assisted browser draft in Grayson logged in session.',
             'Never store or request marketplace passwords or API tokens in FlipScout payloads.',
             'Write per marketplace status and URL back after each channel.',
-            'Stop at each channel approvalStop unless approval.grantedAt is set. Delist sold items promptly without republishing.'
+            'Stop at each channel approvalStop unless approval.grantedAt is set in the payload or result.approval.grantedAt is set by an in app approval. Delist sold items promptly without republishing.'
           ]
         }, extraPayload || {});
         delete payload.platformExtras;
@@ -9684,12 +9684,34 @@
         if (days >= 60) return days + 'd · ~' + Math.round(days / 30) + 'mo';
         return days + 'd';
       }
+      function activeAiRefreshJobs() {
+        return agentJobs().filter(function (job) {
+          return job.payload && job.payload.aiRefresh &&
+            ['queued', 'working', 'needs_approval'].indexOf(job.status) !== -1;
+        });
+      }
+      function stuckAiRefreshJobs() {
+        return activeAiRefreshJobs().filter(function (job) {
+          return job.status === 'needs_approval' &&
+            !(job.payload.approval && job.payload.approval.grantedAt) &&
+            !(job.result && job.result.approval && job.result.approval.grantedAt);
+        });
+      }
       function aiRefreshPlan(strategy) {
         var dupes = duplicateListingIds();
         var actions = [], skips = [];
+        var queuedIds = {};
+        activeAiRefreshJobs().forEach(function (job) {
+          ((job.payload && job.payload.items) || []).forEach(function (entry) { if (entry && entry.id) queuedIds[entry.id] = job; });
+          if (job.itemId) queuedIds[job.itemId] = job;
+        });
         state.active.forEach(function (item) {
           var days = daysSince(item.listedAt);
           if (days < 14) return;
+          if (queuedIds[item.id]) {
+            skips.push({ item: item, days: days, reason: 'Already queued in Activity (' + plainActivityTitle(queuedIds[item.id]).toLowerCase() + '). No duplicate will be created.' });
+            return;
+          }
           var cs = ensureChannelStatus(item);
           var live = PLATFORMS.some(function (p) { return cs[p] === 'live'; });
           if (!live) { skips.push({ item: item, days: days, reason: 'Not live on a channel' }); return; }
@@ -9745,22 +9767,70 @@
           return '<div class="pro-row"><div class="pro-row-head"><strong>' + esc(s.item.name) + '</strong><span class="badge warn">' + esc(ageLabel(s.days)) + '</span></div>' +
             '<div class="pro-sub">Skipped · ' + esc(s.reason) + '</div></div>';
         }).join('');
-        var html = '<p class="drawer-meta">Stagnant means live 14d or more. Guardrails: max drop 15%, never below floor (cost + fees + shipping), 14d drop cooldown, 30d relist cooldown, duplicates flagged. Runs on device, no AI tokens. Nothing publishes without your approval.</p>' +
+        var stuck = stuckAiRefreshJobs();
+        var stuckHtml = stuck.length ? '<div class="drawer-section"><h3>Previous batch waiting for your approval</h3>' +
+          '<p class="drawer-meta">' + stuck.length + ' earlier job' + (stuck.length === 1 ? '' : 's') + ' (' + esc(stuck.map(function (j) { return plainActivityTitle(j); }).join(', ')) + ') stopped before publishing because approval was not recorded. Approving here grants it once, supersedes duplicates, and background help picks it up. Nothing new is queued.</p>' +
+          '<div class="drawer-actions"><button type="button" class="btn btn-primary" id="aiRefreshApproveStuckBtn">Approve queued batch</button></div></div>' : '';
+        var html = '<p class="drawer-meta">Stagnant means live 14d or more. Guardrails: max drop 15%, never below floor (cost + fees + shipping), 14d drop cooldown, 30d relist cooldown, duplicates flagged. Runs on device, no AI tokens. Approving the batch below is your approval to publish the refresh and price changes.</p>' +
+          stuckHtml +
           '<div class="drawer-section"><h3>Strategy</h3>' +
           strategyRadio('smart', 'AI choose per listing (recommended)') +
           strategyRadio('drop', 'Slight price drop') +
           strategyRadio('repost', 'Repost old listing') + '</div>' +
           '<div class="drawer-section"><h3>Preview batch · ' + plan.actions.length + ' actions</h3>' +
           (rows || '<p class="drawer-meta">No stagnant listings need action right now.</p>') + skipRows + '</div>' +
-          '<div class="drawer-actions"><button type="button" class="btn btn-primary" id="aiRefreshApproveBtn"' + (plan.actions.length ? '' : ' disabled') + '>Approve batch (' + plan.actions.length + ')</button></div>' +
-          '<div id="aiRefreshStatus" aria-live="polite"></div>';
+          '<div id="aiRefreshStatus" aria-live="polite"></div>' +
+          '<div class="drawer-actions"><button type="button" class="btn btn-primary" id="aiRefreshApproveBtn"' + (plan.actions.length ? '' : ' disabled') + '>Approve batch (' + plan.actions.length + ')</button></div>';
         openModal('AI refresh stagnant listings', html);
         var root = document.getElementById('modalBody');
         root.querySelectorAll('[data-refresh-strategy]').forEach(function (radio) {
           radio.addEventListener('change', function () { openAiRefreshDrawer(radio.getAttribute('data-refresh-strategy')); });
         });
+        var stuckBtn = document.getElementById('aiRefreshApproveStuckBtn');
+        if (stuckBtn) stuckBtn.addEventListener('click', async function () {
+          if (stuckBtn.dataset.done) return;
+          stuckBtn.dataset.done = '1';
+          stuckBtn.disabled = true;
+          stuckBtn.textContent = 'Approving...';
+          var groups = {};
+          stuckAiRefreshJobs().forEach(function (job) {
+            var key = (job.payload && job.payload.idempotencyKey) || (job.type + ':' + ((job.payload.items || []).map(function (i) { return i.id; }).join(',')));
+            (groups[key] = groups[key] || []).push(job);
+          });
+          var approved = 0, superseded = 0;
+          for (var key in groups) {
+            var group = groups[key].sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); });
+            await approveAgentJob(group[0].id);
+            approved++;
+            for (var i = 1; i < group.length; i++) {
+              var dup = group[i];
+              dup.status = 'failed';
+              dup.error = 'Duplicate AI refresh batch superseded by the approved batch.';
+              dup.result = Object.assign({}, dup.result || {}, { summary: 'Duplicate batch superseded. Not executed.' });
+              dup.pendingApprovalAt = Date.now();
+              dup.updatedAt = Date.now();
+              superseded++;
+              if (sbClient && dup.remoteId) {
+                try {
+                  var hash = await syncCodeHash(syncInboxState().code);
+                  await sbClient.rpc('flipscout_update_agent_job', { p_sync_code_hash: hash, p_job_id: dup.remoteId, p_client_job_id: dup.id, p_status: 'failed', p_result: stripAgentSecrets(dup.result), p_error: dup.error });
+                } catch (err) { /* local supersede stands; needs_approval jobs are never claimed */ }
+              }
+            }
+          }
+          saveState(); renderAgentJobs();
+          var statusEl = document.getElementById('aiRefreshStatus');
+          if (statusEl) {
+            statusEl.innerHTML = '<div class="drawer-section"><h3>Approved and queued</h3><p class="drawer-meta">' + approved + ' batch job' + (approved === 1 ? '' : 's') + ' approved. Background help will run it and write per channel status back to Activity.' + (superseded ? ' ' + superseded + ' duplicate' + (superseded === 1 ? '' : 's') + ' superseded, not executed.' : '') + '</p></div>';
+            statusEl.scrollIntoView({ block: 'nearest' });
+          }
+          stuckBtn.textContent = 'Batch approved';
+          showToast('AI refresh batch approved and queued.');
+        });
         var approve = document.getElementById('aiRefreshApproveBtn');
         if (approve) approve.addEventListener('click', async function () {
+          if (approve.dataset.done) return;
+          approve.dataset.done = '1';
           approve.disabled = true;
           approve.textContent = 'Queueing...';
           var drops = plan.actions.filter(function (a) { return a.kind === 'drop' || a.kind === 'repost-drop'; });
@@ -9776,15 +9846,20 @@
           saveState();
           var jobs = [];
           function platformsOf(list) { var set = []; list.forEach(function (a) { (a.item.platforms || []).forEach(function (p) { if (set.indexOf(p) === -1) set.push(p); }); }); return set; }
-          if (drops.length) jobs.push(await queueChannelJob('price_sync', drops.map(function (a) { return a.item; }), platformsOf(drops), 'AI refresh price drops for ' + drops.length + ' stagnant listings', { aiRefresh: true, staleAutomation: true, platformExtras: function (item, platform) { return { oldPrice: oldPrices[item.id], newPrice: platformAskPrice(item, platform), price: platformAskPrice(item, platform) }; } }));
-          if (reposts.length) jobs.push(await queueChannelJob('relist_stale', reposts.map(function (a) { return a.item; }), platformsOf(reposts), 'AI refresh repost ' + reposts.length + ' stagnant listings', { aiRefresh: true, staleAutomation: true }));
-          if (dedupes.length) jobs.push(await queueChannelJob('delist_everywhere', dedupes.map(function (a) { return a.item; }), platformsOf(dedupes), 'Dedupe delist ' + dedupes.length + ' duplicate listings', { aiRefresh: true, dedupe: true, approval: { requiredBeforePublish: true, grantedAt: Date.now() } }));
+          var batchApproval = { requiredBeforePublish: true, grantedAt: Date.now(), source: 'ai_refresh_approve_batch' };
+          if (drops.length) jobs.push(await queueChannelJob('price_sync', drops.map(function (a) { return a.item; }), platformsOf(drops), 'AI refresh price drops for ' + drops.length + ' stagnant listings', { aiRefresh: true, staleAutomation: true, approval: batchApproval, platformExtras: function (item, platform) { return { oldPrice: oldPrices[item.id], newPrice: platformAskPrice(item, platform), price: platformAskPrice(item, platform) }; } }));
+          if (reposts.length) jobs.push(await queueChannelJob('relist_stale', reposts.map(function (a) { return a.item; }), platformsOf(reposts), 'AI refresh repost ' + reposts.length + ' stagnant listings', { aiRefresh: true, staleAutomation: true, approval: batchApproval }));
+          if (dedupes.length) jobs.push(await queueChannelJob('delist_everywhere', dedupes.map(function (a) { return a.item; }), platformsOf(dedupes), 'Dedupe delist ' + dedupes.length + ' duplicate listings', { aiRefresh: true, dedupe: true, approval: batchApproval }));
           renderActive();
+          jobs = jobs.filter(function (job, idx) { return jobs.findIndex(function (j) { return j.id === job.id; }) === idx; });
           var status = document.getElementById('aiRefreshStatus');
-          if (status) status.innerHTML = '<div class="drawer-section"><h3>Queued</h3>' +
-            jobs.map(function (job) { return '<p class="drawer-meta"><b>' + esc(AGENT_JOB_LABELS[job.type] || job.type) + '</b> · ' + esc(agentStatusLabel(job.status)) + ' · ' + esc(job.title) + '</p>'; }).join('') +
-            '<p class="drawer-meta">Results show in Activity. Drafts stop for approval before publishing.</p>' +
-            '<div class="drawer-actions"><button type="button" class="btn btn-primary" id="aiRefreshJobsBtn">View activity</button></div></div>';
+          if (status) {
+            status.innerHTML = '<div class="drawer-section"><h3>Queued</h3>' +
+              jobs.map(function (job) { return '<p class="drawer-meta"><b>' + esc(AGENT_JOB_LABELS[job.type] || job.type) + '</b> · ' + esc(plainActivityTitle(job)) + ' · ' + esc(job.title) + '</p>'; }).join('') +
+              '<p class="drawer-meta">Approved. Background help runs this next and writes per channel status back to Activity: Waiting, Working, then Done or Problem. Pressing approve again creates no duplicates.</p>' +
+              '<div class="drawer-actions"><button type="button" class="btn btn-primary" id="aiRefreshJobsBtn">View activity</button></div></div>';
+            status.scrollIntoView({ block: 'nearest' });
+          }
           approve.textContent = 'Batch queued';
           var jobsBtn = document.getElementById('aiRefreshJobsBtn');
           if (jobsBtn) jobsBtn.addEventListener('click', function () { closeModal(); switchTab('queue'); checkAgentJobs(); });

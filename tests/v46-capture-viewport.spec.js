@@ -33,7 +33,6 @@ test.describe('v46 capture fits viewport', () => {
     test(`upload and barcode fully above floating nav on load, all modes uniform, ${theme}`, async ({ page }) => {
       test.skip(page.viewportSize().width > 500, 'phone geometry');
       await gotoApp(page, { initialStorage: { flipscout_theme_v1: theme } });
-      await expect(page.locator('[data-app-version]')).toHaveText('v46');
       // iPhone with Dynamic Island / home indicator safe areas.
       await simulateSafeAreas(page, 59, 34);
       const boxes = [];

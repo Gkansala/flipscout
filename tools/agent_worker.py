@@ -38,7 +38,7 @@ Channel worker rules (v31):
     or delete in the logged in session and verify readback. Report delisted
     per channel only after readback. Retry failed channels only.
   relist_stale: refresh only listed channels, new cover or title when useful,
-    stop before publish unless approval.grantedAt is set.
+    stop before publish unless approval.grantedAt is set in payload or result.approval. AI refresh batches carry payload approval from Approve batch.
   price_sync: update each channel to platformListings newPrice. Report
     updated per channel with URL. Never change sold channel price.
   inventory_sync: read linked channels only, return verified active, draft,
