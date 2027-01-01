@@ -31,12 +31,12 @@ test.describe('v33 top menu redesign', () => {
     await expect(page.locator('#heroUploadLabel')).not.toContainText('camera roll');
     const barcode = await page.locator('#barcodeQuickBtn').boundingBox();
     const capture = await page.locator('#heroScanLabel').boundingBox();
-    expect(barcode.height).toBeLessThanOrEqual(48);
-    expect(capture.height).toBeLessThanOrEqual(124);
+    expect(barcode.height).toBe(64);
+    expect(capture.height).toBeGreaterThan(300);
     if (page.viewportSize().width <= 500) {
-      expect(capture.y).toBeGreaterThan(page.viewportSize().height/2);
+      expect(capture.y).toBeLessThan(140);
     }
-    await expect(page.locator('[data-app-version]')).toHaveText('v40');
+    await expect(page.locator('[data-app-version]')).toHaveText('v41');
   });
 
   test('small secondary mode actions switch panels without menu look', async ({ page }) => {

@@ -13,7 +13,7 @@ test.describe('v40 privacy and Claude feedback', () => {
     expect((await request.get('/data/sync/facebook.json')).status()).toBe(404);
     expect((await request.get('/data/sync/poshmark.json')).status()).toBe(404);
     await gotoApp(page);
-    await expect(page.locator('[data-app-version]')).toHaveText('v40');
+    await expect(page.locator('[data-app-version]')).toHaveText('v41');
   });
 
   test('private sync inbox imports updates removals and strips Title prefix', async ({ page }) => {
@@ -54,9 +54,9 @@ test.describe('v40 privacy and Claude feedback', () => {
       return { h:innerHeight, hero:r('#heroScanLabel'), upload:r('#heroUploadLabel'), barcode:r('#barcodeQuickBtn'), tabs:r('.tabbar') };
     });
     if (page.viewportSize().width <= 500) {
-      expect(geo.hero.top).toBeGreaterThan(geo.h * 0.55);
-      expect(geo.upload.top).toBeGreaterThan(geo.h * 0.55);
-      expect(geo.tabs.top - geo.barcode.bottom).toBeLessThan(28);
+      expect(geo.hero.height).toBeGreaterThan(geo.h * 0.35);
+      expect(geo.upload.top).toBeGreaterThan(geo.h * 0.75);
+      expect(geo.tabs.top - geo.barcode.bottom).toBeLessThan(24);
       expect(geo.barcode.bottom).toBeLessThanOrEqual(geo.tabs.top + 1);
     }
   });

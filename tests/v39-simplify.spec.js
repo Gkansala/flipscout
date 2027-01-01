@@ -57,14 +57,14 @@ test.describe('v39 ruthless simplify',()=>{
   await gotoApp(page,{state:busyState()});
   const geo=await page.evaluate(()=>{const r=s=>document.querySelector(s).getBoundingClientRect();return {h:innerHeight,hero:r('#heroScanLabel'),upload:r('#heroUploadLabel'),barcode:r('#barcodeQuickBtn'),tabs:r('.tabbar'),next:r('#thriftNext')};});
   if(page.viewportSize().width<=500){
-   expect(geo.hero.top).toBeGreaterThan(geo.h/2);
+   expect(geo.hero.height).toBeGreaterThan(geo.h*0.35);
    expect(geo.upload.top).toBeGreaterThan(geo.h/2);
    expect(geo.barcode.bottom).toBeLessThanOrEqual(geo.tabs.top+1);
   }
-  expect(geo.next.top).toBeLessThan(geo.hero.top);
+  expect(geo.next.top).toBeGreaterThan(geo.hero.bottom); expect(geo.upload.top).toBeGreaterThan(geo.next.bottom);
   await expect(page.locator('#thriftNext')).toContainText(/Queue Tennis Racket/);
   await page.locator('#thriftNext').click();
   await expect(page.locator('#view-queue')).toHaveClass(/active/);
  });
- test('version is v40', async({page})=>{ await gotoApp(page,{state:busyState()}); await expect(page.locator('[data-app-version]')).toHaveText('v40'); });
+ test('version is v41', async({page})=>{ await gotoApp(page,{state:busyState()}); await expect(page.locator('[data-app-version]')).toHaveText('v41'); });
 });
