@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>FlipScout helper</title>
+<style>body{font-family:system-ui,sans-serif;width:340px;margin:14px;color:#111}textarea{width:100%;height:150px}button{width:100%;padding:10px;margin-top:8px}.note{font-size:12px;color:#555}</style></head>
+<body>
+<h1 style="font-size:18px">FlipScout helper</h1>
+<p class="note">Paste a FlipScout job packet. The helper fills obvious draft fields only after you click. Stop before publish and review every field. Never paste a marketplace password.</p>
+<textarea id="packet" aria-label="FlipScout packet JSON" placeholder='{"item":{"name":"..."},"platforms":["eBay"]}'></textarea>
+<button id="save" type="button">Save packet for this tab</button>
+<button id="fill" type="button">Fill draft fields</button>
+<p id="status" role="status" class="note"></p>
+<script src="popup.js"></script>
+</body></html>
