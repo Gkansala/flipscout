@@ -195,7 +195,8 @@ test.describe('backend Muse agent job inbox', () => {
     await page.locator('#askClaudeSubmitBtn').click();
 
     await expect(page.locator('#agentJobsPanel')).toContainText('Comp check waiting');
-    await expect(page.locator('#agentJobsPanel')).toContainText('Waiting');
+    await expect(page.locator('#agentJobsPanel')).toContainText('Sent, waiting for worker');
+    await expect.poll(async () => (await persistedState(page)).pro.agentJobs[0].delivery).toBe('supabase');
     const saved = await persistedState(page);
     expect(saved.pro.agentJobs[0]).toMatchObject({
       type: 'research_comps',

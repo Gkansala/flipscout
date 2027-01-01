@@ -91,7 +91,7 @@ test.describe('v48 inbox tab and sale alerts', () => {
     await expect(page.locator('#view-inbox')).toContainText('Is this available?');
     await expect(page.locator('#modalBackdrop')).not.toHaveClass(/open/);
     await expect(page.locator('#queueInboxReplyBtn')).toBeVisible();
-    await expect(page.locator('[data-app-version]')).toHaveText('v49');
+    await expect(page.locator('[data-app-version]')).toHaveText('v50');
   });
 
   test('counteroffer floor guardrail and double taps queue actions once', async ({ page }) => {
@@ -312,7 +312,7 @@ print(json.dumps(client.rpc('flipscout_get_agent_jobs', {'p_limit':50})))
     expect(worker).toContain('submit');
     expect(worker).toContain('flipscout_submit_agent_job');
     const sw = fs.readFileSync(path.join(root,'sw.js'),'utf8');
-    expect(sw).toContain("flipscout-cache-v49");
+    expect(sw).toContain("flipscout-cache-v50");
     expect(sw).toContain("addEventListener('push'");
     expect(sw).toContain("addEventListener('notificationclick'");
   });

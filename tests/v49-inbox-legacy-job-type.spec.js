@@ -111,7 +111,7 @@ test.describe('v49 legacy Supabase inbox job compatibility', () => {
     await openTab(page, 'queue');
     await expect(page.locator('#agentJobsPanel')).toContainText('Messages checked');
     await expect(page.locator('#agentJobsPanel')).not.toContainText(/invalid job type/i);
-    await expect(page.locator('[data-app-version]')).toHaveText('v49');
+    await expect(page.locator('[data-app-version]')).toHaveText('v50');
   });
 
   test('new inbox reply falls back to listing_help on old backend and worker priority uses payload type', async ({ page }) => {
@@ -189,7 +189,7 @@ print(json.dumps({'good':mod.validate_ai_refresh_result(payload,good),'bad':mod.
     expect(parsed.bad.length).toBeGreaterThan(0);
   });
 
-  test('version and cache are v49', async () => {
-    expect(fs.readFileSync(path.join(__dirname,'..','sw.js'),'utf8')).toContain('flipscout-cache-v49');
+  test('version and cache are v50', async () => {
+    expect(fs.readFileSync(path.join(__dirname,'..','sw.js'),'utf8')).toContain('flipscout-cache-v50');
   });
 });

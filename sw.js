@@ -1,4 +1,4 @@
-const CACHE_NAME = 'flipscout-cache-v49';
+const CACHE_NAME = 'flipscout-cache-v50';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (event) => {
