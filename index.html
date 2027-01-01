@@ -3711,7 +3711,7 @@
         }
       }
 
-      var APP_VERSION = 'v50';
+      var APP_VERSION = 'v51';
       var STORAGE_KEY = 'flipscout_state_v1';
       var CHANNEL_GROUPS = [
         { label: 'Local', channels: ['FB Marketplace', 'OfferUp', 'Craigslist', 'Local / Other'] },
@@ -4161,6 +4161,13 @@
             submitAttempts: Math.max(0, Math.floor(Number(job.submitAttempts) || 0)),
             nextRetryAt: validTimestampOrNull(job.nextRetryAt),
             transportType: cleanText(job.transportType || (job.payload && job.payload.transportJobType), 80),
+            submitClientJobId: cleanText(job.submitClientJobId, 160),
+            backendVerifiedAt: validTimestampOrNull(job.backendVerifiedAt),
+            backendStatus: cleanText(job.backendStatus, 40),
+            lastReadbackAt: validTimestampOrNull(job.lastReadbackAt),
+            lastReadbackResult: cleanText(job.lastReadbackResult, 40),
+            submitResponseShape: cleanText(job.submitResponseShape, 300),
+            payloadBytes: Math.max(0, Math.floor(Number(job.payloadBytes) || 0)),
             createdAt: validTimestampOrNull(job.createdAt || job.created_at) || Date.now(),
             updatedAt: validTimestampOrNull(job.updatedAt || job.updated_at) || Date.now()
           };
@@ -9114,7 +9121,8 @@
         if (job.status === 'working') return 'Working';
         if (jobNeedsApproval(job)) return 'Needs your approval';
         if (job.delivery === 'sending') return 'Sending';
-        if (job.delivery === 'supabase' && job.remoteId) return 'Sent, waiting for worker';
+        if (job.delivery === 'supabase' && job.remoteId && job.backendVerifiedAt) return 'Sent, waiting for worker';
+        if (job.lastReadbackResult === 'absent' || job.deliveryError) return 'Problem';
         return 'Saved on phone';
       }
       function plainChannelStatus(status) {
@@ -9145,7 +9153,8 @@
         if (job.status === 'working') return 'FlipScout will update this when it finishes.';
         if (job.status === 'queued') {
           if (job.delivery === 'sending') return 'Sending to background help now.';
-          if (job.delivery === 'supabase' && job.remoteId) return 'Sent, waiting for worker. It checks in about every 10 minutes.';
+          if (job.delivery === 'supabase' && job.remoteId && job.backendVerifiedAt) return 'Sent, waiting for worker. It checks in about every 10 minutes.';
+          if (job.lastReadbackResult === 'absent' || /Sent check failed/i.test(String(job.deliveryError || ''))) return 'Sent check failed. Tap Refresh to retry.';
           if (job.nextRetryAt && job.nextRetryAt > Date.now()) return 'Saved on phone. Tap Refresh to send now.';
           return 'Saved on phone. Tap Refresh to send it.';
         }
@@ -9282,8 +9291,13 @@
           payload.items = payload.items.map(function(entry){
             var current = findInventoryItem(entry.id);
             if (!current) return entry;
-            var out = Object.assign({}, entry, { askPrice:Number(current.askPrice) || entry.askPrice,
-              channelUrls:current.channelUrls || entry.channelUrls, listingUrl:current.listingUrl || entry.listingUrl });
+            var out = { id:entry.id, sku:entry.sku || current.sku || '', name:entry.name || current.name, category:entry.category || current.category,
+              condition:entry.condition || current.condition, brand:entry.brand || current.brand || '', model:entry.model || current.model || '',
+              size:entry.size || current.size || '', askPrice:Number(current.askPrice) || entry.askPrice,
+              description:String(entry.description || current.description || '').slice(0, 2000), keywords:String(entry.keywords || '').slice(0, 500),
+              platforms:entry.platforms || current.platforms || [], channelStatus:entry.channelStatus || current.channelStatus || {},
+              platformListings:entry.platformListings || {}, listedAt:entry.listedAt || current.listedAt || null,
+              channelUrls:current.channelUrls || entry.channelUrls, listingUrl:current.listingUrl || entry.listingUrl };
             if (out.platformListings) {
               out.platformListings = Object.assign({}, out.platformListings);
               Object.keys(out.platformListings).forEach(function(platform){
@@ -9309,7 +9323,16 @@
           nextRetryAt: job.nextRetryAt ? new Date(job.nextRetryAt).toISOString() : null,
           deliveryError: plainActivityError(job.deliveryError || ''),
           approvalGrantedAt: (job.payload && job.payload.approval && job.payload.approval.grantedAt) || (job.result && job.result.approval && job.result.approval.grantedAt) || null,
-          transportType: job.transportType || (job.payload && job.payload.transportJobType) || job.type || ''
+          transportType: job.transportType || (job.payload && job.payload.transportJobType) || job.type || '',
+          submitClientJobId: job.submitClientJobId || job.id || '',
+          backendVerifiedAt: job.backendVerifiedAt ? new Date(job.backendVerifiedAt).toISOString() : null,
+          backendStatus: job.backendStatus || '',
+          lastReadbackAt: job.lastReadbackAt ? new Date(job.lastReadbackAt).toISOString() : null,
+          readbackResult: job.lastReadbackResult || 'not_checked',
+          submitResponseShape: job.submitResponseShape || 'not_submitted',
+          pairingPresent: Boolean(ensureProState().syncInbox && ensureProState().syncInbox.code),
+          userIdPresent: Boolean(typeof activeUserId !== 'undefined' && activeUserId),
+          payloadBytes: job.payloadBytes || JSON.stringify(job.payload || {}).length
         };
         return 'FlipScout ' + job.type + ' job\n' + JSON.stringify(meta, null, 2) + '\nPayload:\n' + JSON.stringify(stripAgentSecrets(job.payload || {}), null, 2);
       }
@@ -9475,6 +9498,7 @@
           error: '',
           pendingApprovalAt: null,
           lastSubmitAt: null, submitAttempts: 0, nextRetryAt: null, transportType: options.type,
+          submitClientJobId: '', backendVerifiedAt: null, backendStatus: '', lastReadbackAt: null, lastReadbackResult: '', submitResponseShape: '', payloadBytes: 0,
           createdAt: now,
           updatedAt: now
         };
@@ -9484,60 +9508,95 @@
         renderAgentJobs();
         return job;
       }
+      function submitResponseShape(res) {
+        if (!res || typeof res !== 'object') return 'no_response';
+        var data = res.data;
+        var row = Array.isArray(data) ? data[0] : data;
+        return 'data:' + (Array.isArray(data) ? 'array[' + data.length + ']' : data === null ? 'null' : typeof data) +
+          ',row:' + (row && typeof row === 'object' ? 'object' : 'none') +
+          ',rowId:' + Boolean(row && row.id) + ',clientJobId:' + Boolean(row && row.client_job_id) +
+          ',status:' + cleanText(row && row.status, 40) + ',error:' + Boolean(res.error);
+      }
+      function jobSubmitId(job) { return job.submitClientJobId || job.id; }
+      function rotateSubmitId(job) {
+        var base = String(job.id || 'agent-job').slice(0, 140);
+        job.submitClientJobId = base + '--r' + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36);
+        return job.submitClientJobId;
+      }
+      async function readbackAgentJob(hash, job) {
+        var res = await sbClient.rpc('flipscout_get_agent_jobs', { p_sync_code_hash: hash, p_limit: 20 });
+        job.lastReadbackAt = Date.now();
+        if (res.error) { job.lastReadbackResult = 'error'; throw res.error; }
+        var rows = Array.isArray(res.data) ? res.data : [];
+        var wanted = [jobSubmitId(job), job.id];
+        var row = rows.find(function(entry) {
+          return wanted.indexOf(entry.client_job_id) !== -1 ||
+            (entry.payload && entry.payload.flipscoutClientJobId === job.id);
+        }) || null;
+        job.lastReadbackResult = row ? 'present' : 'absent';
+        if (row) {
+          job.remoteId = row.id || job.remoteId;
+          job.submitClientJobId = row.client_job_id || jobSubmitId(job);
+          job.backendVerifiedAt = Date.now();
+          job.backendStatus = row.status || '';
+          if (row.status && !job.pendingApprovalAt && !(job.status === 'needs_approval' && row.status === 'queued' && !jobApprovalGranted(job))) job.status = row.status;
+        }
+        return row;
+      }
       async function submitAgentJob(job) {
         if (!job) return null;
         if (!sbClient) {
-          job.delivery = 'local_outbox';
-          job.deliveryError = 'Supabase client unavailable. Job is saved in the local outbox.';
-          job.updatedAt = Date.now();
-          saveState(); renderAgentJobs();
-          return job;
+          job.delivery = 'local_outbox'; job.backendVerifiedAt = null;
+          job.deliveryError = 'Background help unavailable. Job is saved on phone.';
+          job.updatedAt = Date.now(); saveState(); renderAgentJobs(); return job;
         }
-        job.delivery = 'sending';
-        job.lastSubmitAt = Date.now();
+        job.delivery = 'sending'; job.lastSubmitAt = Date.now();
         job.submitAttempts = (job.submitAttempts || 0) + 1;
         job.transportType = job.type;
         saveState(); renderAgentJobs();
         try {
           var hash = await syncCodeHash(syncInboxState().code);
           var payload = prepareJobPayloadForSubmit(job);
-          var res = await sbClient.rpc('flipscout_submit_agent_job', {
-            p_sync_code_hash: hash,
-            p_client_job_id: job.id,
-            p_job_type: job.type,
-            p_payload: payload
-          });
+          payload.flipscoutClientJobId = job.id;
+          job.payload = payload;
+          job.payloadBytes = JSON.stringify(payload).length;
           var legacyType = { inbox_sync:'inventory_sync', inbox_reply:'listing_help' }[job.type];
-          if (res.error && legacyType && /invalid job type/i.test(String(res.error.message || res.error))) {
-            payload = Object.assign({}, payload, { type: job.type, transportJobType: legacyType, legacyTransport: true });
-            job.payload = payload;
-            job.transportType = legacyType;
-            res = await sbClient.rpc('flipscout_submit_agent_job', {
-              p_sync_code_hash: hash,
-              p_client_job_id: job.id,
-              p_job_type: legacyType,
-              p_payload: payload
+          var verified = null;
+          for (var attempt = 0; attempt < 2 && !verified; attempt++) {
+            var transport = job.type;
+            payload.submitAttemptId = jobSubmitId(job);
+            var res = await sbClient.rpc('flipscout_submit_agent_job', {
+              p_sync_code_hash: hash, p_client_job_id: jobSubmitId(job),
+              p_job_type: transport, p_payload: payload
             });
+            job.submitResponseShape = submitResponseShape(res);
+            if (res.error && legacyType && /invalid job type/i.test(String(res.error.message || res.error))) {
+              transport = legacyType;
+              payload = Object.assign({}, payload, { type: job.type, transportJobType: legacyType, legacyTransport: true, submitAttemptId: jobSubmitId(job) });
+              job.payload = payload; job.transportType = legacyType;
+              job.payloadBytes = JSON.stringify(payload).length;
+              res = await sbClient.rpc('flipscout_submit_agent_job', {
+                p_sync_code_hash: hash, p_client_job_id: jobSubmitId(job),
+                p_job_type: legacyType, p_payload: payload
+              });
+              job.submitResponseShape = submitResponseShape(res);
+            }
+            if (res.error) throw res.error;
+            job.transportType = transport;
+            verified = await readbackAgentJob(hash, job);
+            if (!verified && attempt === 0) rotateSubmitId(job);
           }
-          if (res.error) throw res.error;
-          var row = Array.isArray(res.data) ? res.data[0] : res.data;
-          job.remoteId = row && row.id ? row.id : job.remoteId;
-          if (row && row.status && !job.pendingApprovalAt) job.status = row.status;
-          job.delivery = 'supabase';
-          job.deliveryError = '';
-          job.nextRetryAt = null;
+          if (!verified) throw new Error('Sent check failed. Tap Refresh to retry.');
+          job.delivery = 'supabase'; job.deliveryError = ''; job.nextRetryAt = null;
           agentJobsSetupNeeded = false;
         } catch (err) {
           var message = String((err && err.message) || err || 'Agent inbox submit failed');
-          job.delivery = 'local_outbox';
+          job.delivery = 'local_outbox'; job.backendVerifiedAt = null; job.backendStatus = '';
           job.nextRetryAt = Date.now() + Math.min(10, Math.pow(2, Math.min(4, job.submitAttempts || 1))) * 60000;
           job.deliveryError = /invalid job type/i.test(message) ? 'Background help needs an update. Work is saved here.' : message;
           if (/flipscout_submit_agent_job|schema cache|Could not find the function|PGRST202/i.test(message)) agentJobsSetupNeeded = true;
         }
-        job.updatedAt = Date.now();
-        applyAgentJobToItem(job);
-        saveState();
-        renderAgentJobs();
+        job.updatedAt = Date.now(); applyAgentJobToItem(job); saveState(); renderAgentJobs();
         return job;
       }
       async function queueAgentJob(options) {
@@ -9552,7 +9611,7 @@
         var jobs = agentJobs();
         var payload = row.payload && typeof row.payload === 'object' ? stripAgentSecrets(row.payload) : {};
         var canonicalType = ['inbox_sync','inbox_reply'].indexOf(payload.type) !== -1 ? payload.type : (row.job_type || payload.type || 'listing_help');
-        var job = jobs.find(function(entry){ return entry.id === row.client_job_id; }) || jobs.find(function(entry){ return (row.id && entry.remoteId === row.id) || (payload.idempotencyKey && entry.payload && entry.payload.idempotencyKey === payload.idempotencyKey && entry.type === canonicalType); });
+        var job = jobs.find(function(entry){ return entry.id === row.client_job_id || entry.submitClientJobId === row.client_job_id || (payload.flipscoutClientJobId && entry.id === payload.flipscoutClientJobId); }) || jobs.find(function(entry){ return (row.id && entry.remoteId === row.id) || (payload.idempotencyKey && entry.payload && entry.payload.idempotencyKey === payload.idempotencyKey && entry.type === canonicalType); });
         if (!job) {
           job = {
             id: row.client_job_id,
@@ -9570,6 +9629,8 @@
             error: row.error || '',
             pendingApprovalAt: null,
             lastSubmitAt: Date.now(), submitAttempts: 1, nextRetryAt: null,
+            submitClientJobId: row.client_job_id || '', backendVerifiedAt: Date.now(), backendStatus: row.status || '',
+            lastReadbackAt: Date.now(), lastReadbackResult: 'present', submitResponseShape: 'readback:present', payloadBytes: JSON.stringify(payload).length,
             transportType: payload.transportJobType || row.job_type || canonicalType,
             createdAt: Date.parse(row.created_at || '') || Date.now(),
             updatedAt: Date.parse(row.updated_at || '') || Date.now()
@@ -9577,6 +9638,9 @@
           jobs.unshift(job);
         } else {
           job.remoteId = row.id || job.remoteId;
+          job.submitClientJobId = row.client_job_id || job.submitClientJobId;
+          job.backendVerifiedAt = Date.now(); job.backendStatus = row.status || '';
+          job.lastReadbackAt = Date.now(); job.lastReadbackResult = 'present';
           job.type = canonicalType || job.type;
           job.delivery = 'supabase';
           job.deliveryError = '';
@@ -9584,7 +9648,7 @@
           job.transportType = payload.transportJobType || row.job_type || job.transportType || canonicalType;
           var terminal = ['done','failed'].indexOf(job.status) !== -1;
           var regressing = ['queued','working','needs_approval'].indexOf(row.status) !== -1;
-          if (!(job.pendingApprovalAt && row.status === 'needs_approval') && !(terminal && regressing)) {
+          if (!(job.pendingApprovalAt && row.status === 'needs_approval') && !(terminal && regressing) && !(job.status === 'needs_approval' && row.status === 'queued' && !jobApprovalGranted(job))) {
             job.status = row.status || job.status;
             job.result = row.result || job.result;
             job.error = row.error || '';
@@ -9618,13 +9682,13 @@
         try {
           var localJobs = agentJobs().filter(function(job){
             if (['queued','needs_approval'].indexOf(job.status) === -1) return false;
-            if (job.delivery === 'supabase' && job.remoteId && !job.pendingApprovalAt) return false;
+            if (job.delivery === 'supabase' && job.remoteId && job.backendVerifiedAt && !job.pendingApprovalAt) return false;
             if (!options.manual && job.nextRetryAt && job.nextRetryAt > Date.now() && job.delivery !== 'supabase') return false;
             return true;
           });
           for (var i = 0; i < localJobs.length; i++) {
             var localJob = localJobs[i];
-            if (localJob.pendingApprovalAt && localJob.remoteId) await approveAgentJob(localJob.id);
+            if (localJob.pendingApprovalAt && localJob.remoteId && localJob.backendVerifiedAt) await approveAgentJob(localJob.id);
             else await submitAgentJob(localJob);
           }
           var hash = await syncCodeHash(syncInboxState().code);
@@ -9684,24 +9748,29 @@
           return;
         }
         try {
-          if (!job.remoteId) await submitAgentJob(job);
-          if (!job.remoteId) throw new Error(job.deliveryError || 'Approval could not be sent yet.');
+          if (!job.remoteId || !job.backendVerifiedAt) await submitAgentJob(job);
+          if (!job.remoteId || !job.backendVerifiedAt) throw new Error(job.deliveryError || 'Sent check failed. Tap Refresh to retry.');
           var hash = await syncCodeHash(syncInboxState().code);
           var res = await sbClient.rpc('flipscout_update_agent_job', {
             p_sync_code_hash: hash,
             p_job_id: job.remoteId,
-            p_client_job_id: job.id,
+            p_client_job_id: jobSubmitId(job),
             p_status: 'queued',
             p_result: stripAgentSecrets(job.result),
             p_error: ''
           });
+          job.submitResponseShape = submitResponseShape(res);
           if (res.error) throw res.error;
+          var verifiedRow = await readbackAgentJob(hash, job);
+          if (!verifiedRow) throw new Error('Sent check failed. Tap Refresh to retry.');
+          if (verifiedRow.status) job.status = verifiedRow.status;
+          if (verifiedRow.result) job.result = verifiedRow.result;
           job.delivery = 'supabase';
           job.deliveryError = '';
           job.pendingApprovalAt = null;
           showToast('Approved. Muse can publish now.');
         } catch (err) {
-          job.delivery = 'local_outbox';
+          job.delivery = 'local_outbox'; job.backendVerifiedAt = null;
           job.deliveryError = String((err && err.message) || err || 'Approval update failed');
           showToast('Approval saved.');
         }

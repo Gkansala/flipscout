@@ -305,6 +305,28 @@ class AgentWorkerClient:
         payload = {"p_sync_code_hash": self.code_hash, **body}
         last_incomplete = None
         for attempt in range(2):
+            try:
+                if os.environ.get('FLIPSCOUT_HTTP') == 'urllib': raise ImportError
+                import requests
+                resp = requests.post(
+                    f"{self.url}/rest/v1/rpc/{name}",
+                    json=payload,
+                    headers={
+                        "apikey": self.anon_key,
+                        "Authorization": f"Bearer {self.anon_key}",
+                        "Content-Type": "application/json",
+                    },
+                    timeout=30,
+                )
+                if resp.status_code >= 400:
+                    raise SystemExit(
+                        f"{name} failed HTTP {resp.status_code}: {resp.text[:800]}\n"
+                        "If the function is missing, run supabase/agent_jobs.sql once "
+                        "in the Supabase SQL Editor."
+                    )
+                return resp.json() if resp.text.strip() else None
+            except ImportError:
+                pass
             req = urllib.request.Request(
                 f"{self.url}/rest/v1/rpc/{name}",
                 data=json.dumps(payload).encode(),

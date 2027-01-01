@@ -3,7 +3,7 @@ const { gotoApp, makeState, openTab, persistedState } = require('./helpers/app')
 
 function fakeAgentSupabase({ submitError = null, remoteJobs = [] } = {}) {
   return `
-    window.__fakeSupabase = { rpcCalls: [] };
+    window.__fakeSupabase = { rpcCalls: [], jobs: {} };
     window.supabase = {
       createClient: function () {
         return {
@@ -27,11 +27,16 @@ function fakeAgentSupabase({ submitError = null, remoteJobs = [] } = {}) {
             if (name === 'flipscout_submit_agent_job') {
               var submitError = ${JSON.stringify(submitError)};
               if (submitError) return { data: null, error: submitError };
-              return { data: [{ id: 'remote-agent-job-1', client_job_id: args.p_client_job_id, status: 'queued' }], error: null };
+              var row={ id: 'remote-agent-job-1', client_job_id: args.p_client_job_id, job_type:args.p_job_type, status: 'queued', payload:args.p_payload, result:null, error:'' };
+              window.__fakeSupabase.jobs[args.p_client_job_id]=row;
+              return { data: [row], error: null };
             }
-            if (name === 'flipscout_get_agent_jobs') return { data: ${JSON.stringify(remoteJobs)}, error: null };
+            if (name === 'flipscout_get_agent_jobs') return { data: ${JSON.stringify(remoteJobs)}.concat(Object.values(window.__fakeSupabase.jobs)), error: null };
             if (name === 'flipscout_update_agent_job') {
-              return { data: [{ id: args.p_job_id, client_job_id: args.p_client_job_id, status: args.p_status, result: args.p_result }], error: null };
+              var existing=window.__fakeSupabase.jobs[args.p_client_job_id] || { id: args.p_job_id, client_job_id: args.p_client_job_id, payload:{type:'post_everywhere',platforms:['eBay'],item:{id:'queue-racket'}} };
+              existing.status=args.p_status; existing.result=args.p_result;
+              window.__fakeSupabase.jobs[args.p_client_job_id]=existing;
+              return { data: [existing], error: null };
             }
             return { data: null, error: null };
           }

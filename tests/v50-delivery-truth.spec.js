@@ -54,8 +54,8 @@ function backendScript() {
           var rows=Object.values(window.__db.jobs).map(function(j){return JSON.parse(JSON.stringify(j));});
           rows.forEach(function(j){
             if(j.payload && j.payload.type==='inbox_sync'){
-              if(window.__db.getCount<3){ j.status='queued'; }
-              else if(window.__db.getCount===3){ j.status='working'; }
+              if(window.__db.getCount<6){ j.status='queued'; }
+              else if(window.__db.getCount===6){ j.status='working'; }
               else { j.status='done'; j.result={checkedAt:Date.now(),summary:'Messages checked',channelStatus:{'FB Marketplace':{status:'blocked',message:'Messenger not connected',checkedAt:Date.now()},Poshmark:{status:'needs_sign_in',message:'Poshmark account locked. Reset password to unlock.',checkedAt:Date.now()}},threads:[],sales:[]}; }
             }
             if(j.payload && j.payload.aiRefresh && j.payload.approval && j.payload.approval.grantedAt){
@@ -78,7 +78,7 @@ function backendScript() {
   `;
 }
 
-test.describe('v50 delivery truth and resubmit', () => {
+test.describe('v51 delivery truth and resubmit', () => {
   test('Grayson v49 waiting state: Refresh resubmits slim, shows Sent and Needs approval, copy details has delivery, approve clears', async ({ page }) => {
     await gotoApp(page, { state:exactState(), supabaseScript:backendScript() });
     await openTab(page, 'queue');
@@ -147,10 +147,10 @@ test.describe('v50 delivery truth and resubmit', () => {
     await expect(page.locator('.tabbar')).toBeVisible();
     saved = await persistedState(page);
     expect(saved.active.slice(1).every(it=>it.aiRefreshClearedAt)).toBe(true);
-    await expect(page.locator('[data-app-version]')).toHaveText('v50');
+    await expect(page.locator('[data-app-version]')).toHaveText('v51');
   });
 
-  test('version and cache are v50', async () => {
-    expect(fs.readFileSync(path.join(__dirname,'..','sw.js'),'utf8')).toContain('flipscout-cache-v50');
+  test('version and cache are v51', async () => {
+    expect(fs.readFileSync(path.join(__dirname,'..','sw.js'),'utf8')).toContain('flipscout-cache-v51');
   });
 });

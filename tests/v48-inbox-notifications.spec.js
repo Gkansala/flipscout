@@ -44,16 +44,16 @@ function baseState() {
 
 function fakeSupabase(remoteJobs = []) {
   return `
-    window.__fakeSupabase = { rpcCalls: [] };
+    window.__fakeSupabase = { rpcCalls: [], jobs:{} };
     window.supabase = { createClient: function () { return {
       auth:{ onAuthStateChange:function(){return{data:{subscription:{unsubscribe:function(){}}}}}, getSession:async function(){return{data:{session:null}}}, signOut:async function(){return{error:null}} },
       from:function(){return{select:function(){return this},eq:function(){return this},maybeSingle:async function(){return{data:null,error:null}},upsert:async function(){return{error:null}},delete:function(){return this}}},
       rpc:async function(name,args){
         window.__fakeSupabase.rpcCalls.push({name:name,args:args});
         if(name==='flipscout_get_sync_imports') return {data:[],error:null};
-        if(name==='flipscout_submit_agent_job') return {data:[{id:'remote-'+args.p_client_job_id,client_job_id:args.p_client_job_id,status:'queued'}],error:null};
-        if(name==='flipscout_get_agent_jobs') return {data:${JSON.stringify(remoteJobs)},error:null};
-        if(name==='flipscout_update_agent_job') return {data:[{id:args.p_job_id,client_job_id:args.p_client_job_id,status:args.p_status,result:args.p_result}],error:null};
+        if(name==='flipscout_submit_agent_job'){var row={id:'remote-'+args.p_client_job_id,client_job_id:args.p_client_job_id,job_type:args.p_job_type,status:'queued',payload:args.p_payload,result:null,error:'',created_at:new Date().toISOString(),updated_at:new Date().toISOString()};window.__fakeSupabase.jobs[args.p_client_job_id]=row;return {data:[row],error:null};}
+        if(name==='flipscout_get_agent_jobs') return {data:${JSON.stringify(remoteJobs)}.concat(Object.values(window.__fakeSupabase.jobs)),error:null};
+        if(name==='flipscout_update_agent_job'){var job=window.__fakeSupabase.jobs[args.p_client_job_id]||{id:args.p_job_id,client_job_id:args.p_client_job_id,payload:{}};job.status=args.p_status;job.result=args.p_result;window.__fakeSupabase.jobs[args.p_client_job_id]=job;return {data:[job],error:null};}
         return {data:null,error:null};
       }
     }; } };
@@ -91,7 +91,7 @@ test.describe('v48 inbox tab and sale alerts', () => {
     await expect(page.locator('#view-inbox')).toContainText('Is this available?');
     await expect(page.locator('#modalBackdrop')).not.toHaveClass(/open/);
     await expect(page.locator('#queueInboxReplyBtn')).toBeVisible();
-    await expect(page.locator('[data-app-version]')).toHaveText('v50');
+    await expect(page.locator('[data-app-version]')).toHaveText('v51');
   });
 
   test('counteroffer floor guardrail and double taps queue actions once', async ({ page }) => {
@@ -285,7 +285,8 @@ print(json.dumps({'bad':bad,'good':good,'priority':mod.job_priority('inbox_reply
     expect(out.good).toEqual([]);
     expect(out.priority).toBe(true);
     const incomplete = `
-import gzip, http.client, importlib.util, io, json, urllib.request
+import gzip, http.client, importlib.util, io, json, os, urllib.request
+os.environ['FLIPSCOUT_HTTP']='urllib'
 spec = importlib.util.spec_from_file_location('agent_worker', 'tools/agent_worker.py')
 mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
 class Resp:
@@ -312,7 +313,7 @@ print(json.dumps(client.rpc('flipscout_get_agent_jobs', {'p_limit':50})))
     expect(worker).toContain('submit');
     expect(worker).toContain('flipscout_submit_agent_job');
     const sw = fs.readFileSync(path.join(root,'sw.js'),'utf8');
-    expect(sw).toContain("flipscout-cache-v50");
+    expect(sw).toContain("flipscout-cache-v51");
     expect(sw).toContain("addEventListener('push'");
     expect(sw).toContain("addEventListener('notificationclick'");
   });
