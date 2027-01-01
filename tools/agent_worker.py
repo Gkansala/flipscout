@@ -154,6 +154,19 @@ def job_priority(job_type: str) -> int:
     return JOB_PRIORITY.get(job_type or "", 50)
 
 
+LEGACY_TRANSPORT_TYPES = {"inbox_sync": "inventory_sync", "inbox_reply": "listing_help"}
+
+
+def effective_job_type(job) -> str:
+    if not isinstance(job, dict):
+        return ""
+    payload = job.get("payload") or {}
+    payload_type = payload.get("type") if isinstance(payload, dict) else ""
+    if payload_type in LEGACY_TRANSPORT_TYPES:
+        return payload_type
+    return str(job.get("job_type") or payload_type or "")
+
+
 def _canonical_id(value, channel: str) -> bool:
     text = str(value or "")
     return bool(text and ":" in text and text.split(":", 1)[0] and channel)
@@ -221,6 +234,40 @@ def validate_job_payload(job_type: str, payload) -> list[str]:
         approval = payload.get("approval") or {}
         if not approval.get("grantedAt"):
             errors.append("inbox_reply approval.grantedAt is required")
+    return errors
+
+
+def validate_ai_refresh_result(payload, result) -> list[str]:
+    """AI refresh done requires per item readback or plain blocker."""
+    if not isinstance(result, dict):
+        return ["result must be an object"]
+    payload_items = []
+    if isinstance(payload, dict) and isinstance(payload.get("items"), list):
+        payload_items = [str(x.get("id")) for x in payload["items"] if isinstance(x, dict) and x.get("id")]
+    entries = result.get("items")
+    if not isinstance(entries, list) or not entries:
+        return ["ai refresh result.items with per item readback is required"]
+    seen = {}
+    errors = []
+    for i, entry in enumerate(entries):
+        if not isinstance(entry, dict):
+            errors.append(f"items[{i}] must be an object"); continue
+        item_id = str(entry.get("itemId") or entry.get("id") or "")
+        if not item_id:
+            errors.append(f"items[{i}].itemId is required"); continue
+        seen[item_id] = entry
+        status = str(entry.get("status") or "").lower()
+        if status in {"done", "relisted", "updated", "posted", "synced"}:
+            if not (entry.get("url") or entry.get("channelUrls") or entry.get("newPrice") is not None or entry.get("readback")):
+                errors.append(f"items[{i}] done requires url, channelUrls, newPrice, or readback")
+        elif status in {"blocked", "failed", "problem", "skipped"}:
+            if not (entry.get("error") or entry.get("message") or entry.get("blocker")):
+                errors.append(f"items[{i}] blocked requires plain error")
+        else:
+            errors.append(f"items[{i}].status must be done or blocked")
+    for item_id in payload_items:
+        if item_id not in seen:
+            errors.append(f"missing ai refresh result for item {item_id}")
     return errors
 
 
@@ -409,11 +456,24 @@ def main() -> int:
         errors = validate_job_payload(args.job_type, payload)
         if errors:
             raise SystemExit("Invalid job payload: " + "; ".join(errors))
-        print_json(client.rpc("flipscout_submit_agent_job", {
-            "p_client_job_id": args.client_job_id,
-            "p_job_type": args.job_type,
-            "p_payload": payload,
-        }))
+        payload.setdefault("type", args.job_type)
+        try:
+            submitted = client.rpc("flipscout_submit_agent_job", {
+                "p_client_job_id": args.client_job_id,
+                "p_job_type": args.job_type,
+                "p_payload": payload,
+            })
+        except Exception as exc:
+            legacy = LEGACY_TRANSPORT_TYPES.get(args.job_type)
+            if not legacy or "invalid job type" not in str(exc).lower():
+                raise
+            payload = {**payload, "type": args.job_type, "transportJobType": legacy, "legacyTransport": True}
+            submitted = client.rpc("flipscout_submit_agent_job", {
+                "p_client_job_id": args.client_job_id,
+                "p_job_type": legacy,
+                "p_payload": payload,
+            })
+        print_json(submitted)
         return 0
 
     if args.command == "claim":
@@ -425,7 +485,7 @@ def main() -> int:
             },
         )
         if isinstance(jobs, list):
-            jobs = sorted(jobs, key=lambda job: (job_priority(job.get("job_type") or (job.get("payload") or {}).get("type")), str(job.get("created_at") or "")))
+            jobs = sorted(jobs, key=lambda job: (job_priority(effective_job_type(job)), str(job.get("created_at") or "")))
         print_json(jobs)
         return 0
 
@@ -433,6 +493,10 @@ def main() -> int:
         raise SystemExit("Pass --job-id or --client-job-id.")
 
     result = load_result(args)
+    if result and args.status == "done" and result.get("aiRefresh"):
+        errors = validate_ai_refresh_result(result.get("payload") or {}, result)
+        if errors:
+            raise SystemExit("Invalid ai refresh result: " + "; ".join(errors))
     if result and args.status == "done" and ("threads" in result or "thread" in result or "sales" in result):
         errors = validate_inbox_result(result)
         if errors:

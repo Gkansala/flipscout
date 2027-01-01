@@ -14,7 +14,7 @@ function refreshState() {
 test.describe('v47 AI refresh approve once', () => {
   test('approve batch grants approval, shows queued feedback, repeats create no duplicates', async ({ page }) => {
     await gotoApp(page, { state: refreshState() });
-    await expect(page.locator('[data-app-version]')).toHaveText('v48');
+    await expect(page.locator('[data-app-version]')).toHaveText('v49');
     await openTab(page, 'active');
     await page.locator('#aiRefreshStaleBtn').click();
     await page.locator('#aiRefreshApproveBtn').click();

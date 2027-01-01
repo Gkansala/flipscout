@@ -3551,7 +3551,7 @@
         <div class="pro-actions"><button type="button" class="btn btn-primary" id="saveTemplateBtn">Save template</button><button type="button" class="btn btn-secondary" id="cancelTemplateEditBtn" style="display:none;">Cancel edit</button></div>
       </details>
     </section>
-    <footer class="app-version" aria-label="FlipScout version">FlipScout <strong data-app-version>v48</strong></footer>
+    <footer class="app-version" aria-label="FlipScout version">FlipScout <strong data-app-version>v49</strong></footer>
   </div>
 
 
@@ -3711,7 +3711,7 @@
         }
       }
 
-      var APP_VERSION = 'v48';
+      var APP_VERSION = 'v49';
       var STORAGE_KEY = 'flipscout_state_v1';
       var CHANNEL_GROUPS = [
         { label: 'Local', channels: ['FB Marketplace', 'OfferUp', 'Craigslist', 'Local / Other'] },
@@ -4091,6 +4091,7 @@
             if (boughtFor == null || (boughtFor === 0 && item.costKnown !== true)) {
               item.boughtFor = null; item.buyPrice = null; item.costKnown = false;
             } else { item.boughtFor = boughtFor; item.buyPrice = boughtFor; item.costKnown = true; }
+            item.aiRefreshBlocker = cleanText(item.aiRefreshBlocker, 500); item.aiRefreshBlockerAt = validTimestampOrNull(item.aiRefreshBlockerAt); item.aiRefreshClearedAt = validTimestampOrNull(item.aiRefreshClearedAt);
             ['createdAt','listedAt','soldAt','priceDroppedAt','relistedAt'].forEach(function(f){ item[f] = validTimestampOrNull(item[f]); });
             if (!item.prepAnswers || typeof item.prepAnswers !== 'object' || Array.isArray(item.prepAnswers)) item.prepAnswers = {};
             if (!item.prepDetails || typeof item.prepDetails !== 'object' || Array.isArray(item.prepDetails)) item.prepDetails = {};
@@ -4150,7 +4151,7 @@
             platforms: Array.isArray(job.platforms) ? job.platforms.filter(function(platform, idx, arr){ return PLATFORMS.indexOf(platform) !== -1 && arr.indexOf(platform) === idx; }) : [],
             status: status,
             delivery: ['supabase','local_outbox'].indexOf(job.delivery) !== -1 ? job.delivery : 'local_outbox',
-            deliveryError: cleanText(job.deliveryError, 1000),
+            deliveryError: /invalid job type/i.test(String(job.deliveryError || '')) ? 'Background help needs an update. Work is saved here.' : cleanText(job.deliveryError, 1000),
             prompt: cleanText(job.prompt, 12000),
             payload: job.payload && typeof job.payload === 'object' && !Array.isArray(job.payload) ? sanitizeForStorage(job.payload, true) : {},
             result: job.result && typeof job.result === 'object' && !Array.isArray(job.result) ? sanitizeForStorage(job.result, true) : null,
@@ -9100,7 +9101,7 @@
         return ({ done:'Done', working:'Working', queued:'Waiting', needs_approval:'Needs you', failed:'Problem' })[status] || 'Waiting';
       }
       function plainChannelStatus(status) {
-        return ({ posted:'Posted', relisted:'Relisted', updated:'Updated', synced:'Updated', done:'Done', delisted:'Removed', deleted:'Removed', queued:'Waiting', posting:'Working', working:'Working', needs_approval:'Needs you', failed:'Problem', skipped:'Not checked', blocked:'Blocked' })[status] || 'Waiting';
+        return ({ posted:'Posted', relisted:'Relisted', updated:'Updated', synced:'Updated', done:'Done', delisted:'Removed', deleted:'Removed', queued:'Waiting', posting:'Working', working:'Working', needs_approval:'Needs you', failed:'Problem', skipped:'Not checked', blocked:'Blocked', needs_sign_in:'Needs sign in', not_connected:'Not connected' })[status] || 'Waiting';
       }
       function plainActivityTitle(job) {
         var byType = {
@@ -9131,6 +9132,7 @@
         return 'Done.';
       }
       function plainActivityError(text) {
+        if (/invalid job type/i.test(String(text || ''))) return 'Background help needs an update. Work is saved here.';
         var clean = String(text || '').replace(/payload[^.]*\.?/gi,'').replace(/connector/gi,'account').replace(/Muse inbox/gi,'background help').replace(/local outbox/gi,'saved work').trim();
         return clean.length > 140 ? clean.slice(0,137).trim() + '...' : clean;
       }
@@ -9160,6 +9162,8 @@
         var result = job && job.result && typeof job.result === 'object' ? job.result : {};
         var platforms = result.platforms && typeof result.platforms === 'object' ? result.platforms : {};
         var entry = platforms[platform] && typeof platforms[platform] === 'object' ? platforms[platform] : {};
+        var channelEntry = result.channelStatus && result.channelStatus[platform] && typeof result.channelStatus[platform] === 'object' ? result.channelStatus[platform] : null;
+        if (!entry.status && channelEntry) entry = { status: channelEntry.status === 'working' && job.status === 'done' ? 'done' : channelEntry.status, error: channelEntry.message || channelEntry.error || '', message: channelEntry.message || '' };
         var payloadListing = job && job.payload && job.payload.platformListings && job.payload.platformListings[platform];
         var item = findInventoryItem(job && job.itemId);
         var checklist = item && item.postChecklist && item.postChecklist[platform];
@@ -9197,6 +9201,34 @@
           else if (job.type === 'relist_stale' || job.type === 'price_sync') item.channelStatus[platform] = item.channelStatus[platform] || 'live';
           else item.channelStatus[platform] = entry.status === 'skipped' ? 'not listed' : 'draft';
           if (entry.status === 'posted' && entry.url && !item.listingUrl) item.listingUrl = entry.url;
+        });
+      }
+      function applyAiRefreshJobResult(job) {
+        if (!job || !isAiRefreshJob(job) || ['done','failed'].indexOf(job.status) === -1) return;
+        var result = job.result && typeof job.result === 'object' ? job.result : {};
+        var entries = Array.isArray(result.items) ? result.items.slice() : [];
+        if (!entries.length && job.status === 'done') {
+          entries = ((job.payload && job.payload.items) || []).map(function(entry){ return { itemId:entry.id, status:'done' }; });
+          if (!entries.length && job.itemId) entries = [{ itemId:job.itemId, status:'done' }];
+        }
+        var at = validTimestampOrNull(result.checkedAt || result.completedAt) || job.updatedAt || Date.now();
+        entries.forEach(function(entry){
+          var item = findInventoryItem(entry.itemId || entry.id);
+          if (!item) return;
+          var status = String(entry.status || '').toLowerCase();
+          if (['done','relisted','updated','posted','synced'].indexOf(status) !== -1) {
+            if (item.aiRefreshClearedAt && item.aiRefreshClearedAt >= at) return;
+            item.listedAt = validTimestampOrNull(entry.listedAt || entry.relistedAt) || at;
+            item.relistedAt = validTimestampOrNull(entry.relistedAt) || at;
+            if (job.type === 'price_sync' || entry.newPrice != null) item.priceDroppedAt = validTimestampOrNull(entry.priceDroppedAt) || at;
+            if (entry.newPrice != null && isFinite(Number(entry.newPrice))) { item.askPrice = Number(entry.newPrice); item.targetPrice = Number(entry.newPrice); }
+            if (entry.url && safeHttpUrl(entry.url)) item.listingUrl = safeHttpUrl(entry.url);
+            if (entry.channelUrls && typeof entry.channelUrls === 'object') Object.keys(entry.channelUrls).forEach(function(ch){ if (PLATFORMS.indexOf(ch) !== -1 && safeHttpUrl(entry.channelUrls[ch])) { item.channelUrls = item.channelUrls || {}; item.channelUrls[ch] = safeHttpUrl(entry.channelUrls[ch]); item.channelStatus = item.channelStatus || {}; item.channelStatus[ch] = 'live'; } });
+            item.aiRefreshBlocker = ''; item.aiRefreshBlockerAt = null; item.aiRefreshClearedAt = at;
+          } else if (['blocked','failed','problem','skipped'].indexOf(status) !== -1) {
+            item.aiRefreshBlocker = cleanText(entry.error || entry.message || entry.blocker || 'Needs attention before this listing can refresh.', 500);
+            item.aiRefreshBlockerAt = at;
+          }
         });
       }
       function renderAskClaudeItems() {
@@ -9389,12 +9421,25 @@
         }
         try {
           var hash = await syncCodeHash(syncInboxState().code);
+          var payload = stripAgentSecrets(job.payload || {});
+          if (!payload.type) payload.type = job.type;
           var res = await sbClient.rpc('flipscout_submit_agent_job', {
             p_sync_code_hash: hash,
             p_client_job_id: job.id,
             p_job_type: job.type,
-            p_payload: stripAgentSecrets(job.payload || {})
+            p_payload: payload
           });
+          var legacyType = { inbox_sync:'inventory_sync', inbox_reply:'listing_help' }[job.type];
+          if (res.error && legacyType && /invalid job type/i.test(String(res.error.message || res.error))) {
+            payload = Object.assign({}, payload, { type: job.type, transportJobType: legacyType, legacyTransport: true });
+            job.payload = Object.assign({}, job.payload || {}, { type: job.type, transportJobType: legacyType, legacyTransport: true });
+            res = await sbClient.rpc('flipscout_submit_agent_job', {
+              p_sync_code_hash: hash,
+              p_client_job_id: job.id,
+              p_job_type: legacyType,
+              p_payload: payload
+            });
+          }
           if (res.error) throw res.error;
           var row = Array.isArray(res.data) ? res.data[0] : res.data;
           job.remoteId = row && row.id ? row.id : job.remoteId;
@@ -9405,7 +9450,7 @@
         } catch (err) {
           var message = String((err && err.message) || err || 'Agent inbox submit failed');
           job.delivery = 'local_outbox';
-          job.deliveryError = message;
+          job.deliveryError = /invalid job type/i.test(message) ? 'Background help needs an update. Work is saved here.' : message;
           if (/flipscout_submit_agent_job|schema cache|Could not find the function|PGRST202/i.test(message)) agentJobsSetupNeeded = true;
         }
         job.updatedAt = Date.now();
@@ -9425,14 +9470,15 @@
         if (!row || !row.client_job_id) return;
         var jobs = agentJobs();
         var payload = row.payload && typeof row.payload === 'object' ? stripAgentSecrets(row.payload) : {};
-        var job = jobs.find(function(entry){ return entry.id === row.client_job_id; }) || jobs.find(function(entry){ return (row.id && entry.remoteId === row.id) || (payload.idempotencyKey && entry.payload && entry.payload.idempotencyKey === payload.idempotencyKey && entry.type === (row.job_type || payload.type)); });
+        var canonicalType = ['inbox_sync','inbox_reply'].indexOf(payload.type) !== -1 ? payload.type : (row.job_type || payload.type || 'listing_help');
+        var job = jobs.find(function(entry){ return entry.id === row.client_job_id; }) || jobs.find(function(entry){ return (row.id && entry.remoteId === row.id) || (payload.idempotencyKey && entry.payload && entry.payload.idempotencyKey === payload.idempotencyKey && entry.type === canonicalType); });
         if (!job) {
           job = {
             id: row.client_job_id,
             remoteId: row.id || '',
-            type: row.job_type || payload.type || 'listing_help',
+            type: canonicalType,
             itemId: payload.item && payload.item.id ? payload.item.id : '',
-            title: payload.title || AGENT_JOB_LABELS[row.job_type] || 'Muse job',
+            title: payload.title || AGENT_JOB_LABELS[canonicalType] || 'Muse job',
             platforms: Array.isArray(payload.platforms) ? payload.platforms.slice() : [],
             status: row.status || 'queued',
             delivery: 'supabase',
@@ -9448,7 +9494,7 @@
           jobs.unshift(job);
         } else {
           job.remoteId = row.id || job.remoteId;
-          job.type = row.job_type || job.type;
+          job.type = canonicalType || job.type;
           job.delivery = 'supabase';
           job.deliveryError = '';
           var terminal = ['done','failed'].indexOf(job.status) !== -1;
@@ -9470,6 +9516,7 @@
           job.updatedAt = Date.parse(row.updated_at || '') || Date.now();
         }
         applyAgentJobToItem(job);
+        applyAiRefreshJobResult(job);
         applyInboxJobResult(job);
       }
       async function checkAgentJobs(options) {
@@ -9800,6 +9847,7 @@
             skips.push({ item: item, days: days, reason: 'Already queued in Activity (' + plainActivityTitle(queuedIds[item.id]).toLowerCase() + '). No duplicate will be created.' });
             return;
           }
+          if (item.aiRefreshBlocker) { skips.push({ item:item, days:days, reason:'Blocked: ' + item.aiRefreshBlocker }); return; }
           var cs = ensureChannelStatus(item);
           var live = PLATFORMS.some(function (p) { return cs[p] === 'live'; });
           if (!live) { skips.push({ item: item, days: days, reason: 'Not live on a channel' }); return; }
@@ -11857,13 +11905,14 @@
       }
       function applyInboxJobResult(job) {
         if (!job) return;
-        if (job.type === 'inventory_sync') { applyInventoryJobResult(job); return; }
-        if (['inbox_sync','inbox_reply'].indexOf(job.type) === -1) return;
+        var effectiveType = job.payload && ['inbox_sync','inbox_reply'].indexOf(job.payload.type) !== -1 ? job.payload.type : job.type;
+        if (effectiveType === 'inventory_sync') { applyInventoryJobResult(job); return; }
+        if (['inbox_sync','inbox_reply'].indexOf(effectiveType) === -1) return;
         var result = job.result && typeof job.result === 'object' ? job.result : {};
         var checkedAt = validTimestampOrNull(result.checkedAt) || job.updatedAt || Date.now();
         if (Array.isArray(result.threads)) mergeInboxThreads(result.threads, checkedAt);
         if (result.thread) mergeInboxThreads([result.thread], checkedAt);
-        if (Array.isArray(result.sales)) result.sales.forEach(function(sale){ applyVerifiedSale(sale, job.type); });
+        if (Array.isArray(result.sales)) result.sales.forEach(function(sale){ applyVerifiedSale(sale, effectiveType); });
         if (result.channelStatus && typeof result.channelStatus === 'object') {
           var status = ensureProState().inboxChannelStatus;
           Object.keys(result.channelStatus).forEach(function(channel){
@@ -11872,8 +11921,8 @@
             status[channel] = { status: cleanText(entry.status, 80), message: cleanText(entry.message || entry.error, 500), checkedAt: validTimestampOrNull(entry.checkedAt) || checkedAt };
           });
         }
-        if (job.type === 'inbox_sync' && job.status === 'done') ensureProState().inboxLastCheckedAt = checkedAt;
-        if (job.type === 'inbox_reply' && job.status === 'failed') {
+        if (effectiveType === 'inbox_sync' && job.status === 'done') ensureProState().inboxLastCheckedAt = checkedAt;
+        if (effectiveType === 'inbox_reply' && job.status === 'failed') {
           var payload = job.payload || {};
           var thread = inboxThreads().find(function(t){ return payload.thread && t.id === payload.thread.id; });
           var message = thread && thread.messages.find(function(m){ return m.clientActionId && m.clientActionId === payload.clientActionId; });
