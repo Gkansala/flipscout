@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#000000" />
-  <script>(function(){try{var pref=localStorage.getItem("flipscout_theme_v1")||"system";if(["system","light","dark"].indexOf(pref)<0)pref="system";var dark=pref==="dark"||(pref==="system"&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.dataset.theme=dark?"dark":"light";document.documentElement.dataset.themePref=pref;var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=dark?"#04101f":"#eef5ff";}catch(e){document.documentElement.dataset.theme="dark";document.documentElement.dataset.themePref="system";}})();</script>
+  <script>(function(){try{var pref=localStorage.getItem("flipscout_theme_v1")||"system";if(["system","light","dark"].indexOf(pref)<0)pref="system";var dark=pref==="dark"||(pref==="system"&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.dataset.theme=dark?"dark":"light";document.documentElement.dataset.themePref=pref;var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=dark?"#0a0a0a":"#f7f7f5";}catch(e){document.documentElement.dataset.theme="dark";document.documentElement.dataset.themePref="system";}})();</script>
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="FlipScout" />
@@ -2961,6 +2961,108 @@
     .drawer-section,.kpi,.financial-card,.icon-btn{background:var(--surface)!important;border:1px solid var(--border)!important;color:var(--text)!important}
     .route-badge small{color:var(--accent-text)!important}
     .scan-mode-actions .mode-btn.active,.tab-btn.active{border:0!important}
+
+    /* v44 clean room neutral theme: off white, light gray, black text,
+       pill controls, floating rounded bottom nav, photo first cards.
+       Dark mode is neutral black gray white. No dark blue anywhere. */
+    :root, html[data-theme="dark"]{
+      --bg:#0a0a0a;--surface:#171717;--surface-2:#202020;--surface-3:#2a2a2a;
+      --border:#2e2e2e;--border-soft:#242424;--border-strong:#454545;
+      --text:#f7f7f5;--text-dim:#d6d6d2;--text-muted:#a6a6a2;
+      --accent:#f5f5f4;--accent-text:#ffffff;--accent-soft:#2a2a2a;--on-accent:#111111;
+      --green:#4ade80;--green-soft:rgba(74,222,128,.12);--green-border:rgba(74,222,128,.38);
+      --amber:#fbbf24;--amber-soft:rgba(251,191,36,.12);--amber-border:rgba(251,191,36,.4);
+      --red:#f87171;--red-soft:rgba(248,113,113,.12);--red-border:rgba(248,113,113,.4);
+      --blue:#d6d6d2;--blue-soft:#2a2a2a;--blue-border:#454545;
+      --tabbar-bg:rgba(23,23,23,.94);--input-bg:#202020;--shadow:0 14px 36px rgba(0,0,0,.42);
+      --selected-pill:#2c2c2c;--primary-bg:#f5f5f4;--primary-text:#111111;
+      color-scheme:dark;
+    }
+    html[data-theme="light"]{
+      --bg:#f7f7f5;--surface:#ffffff;--surface-2:#eeeeec;--surface-3:#e4e4e1;
+      --border:#dededa;--border-soft:#e9e9e6;--border-strong:#c8c8c4;
+      --text:#111111;--text-dim:#444444;--text-muted:#707070;
+      --accent:#111111;--accent-text:#111111;--accent-soft:#e9e9e7;--on-accent:#ffffff;
+      --green:#15803d;--green-soft:#eaf6ee;--green-border:#b7dec2;
+      --amber:#b45309;--amber-soft:#fdf3e3;--amber-border:#ecd3a8;
+      --red:#b42318;--red-soft:#fdecea;--red-border:#f0c4c0;
+      --blue:#444444;--blue-soft:#eeeeec;--blue-border:#d6d6d2;
+      --tabbar-bg:rgba(255,255,255,.94);--input-bg:#f0f0ee;--shadow:0 14px 36px rgba(17,17,17,.12);
+      --selected-pill:#e9e9e7;--primary-bg:#111111;--primary-text:#ffffff;
+      color-scheme:light;
+    }
+    html,body{background:var(--bg)!important;color:var(--text)}
+    body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Arial,system-ui,sans-serif;letter-spacing:-.012em;padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))!important}
+    a{color:var(--text)}
+    :focus-visible{outline:3px solid var(--text);outline-offset:2px}
+    .card,.tools-panel,.activity-panel,.profit-more,.declutter-details,.minimal-card,.queue-card-front,.pro-row,.empty,.auth-card,.settings-version,.alert-card,.check-card,.shelf-status,.tag-price-panel,.score-card,.pro-panel,.item-card,.kpi-card,.scan-details,.manual-drawer,.sync-inbox-card,.drawer-section,.kpi,.financial-card{
+      background:var(--surface)!important;background-image:none!important;border:1px solid var(--border-soft)!important;color:var(--text)!important;box-shadow:none!important;border-radius:16px;
+    }
+    .modal-sheet,.financial-drawer,.auth-gate{background:var(--bg)!important;color:var(--text)}
+    .modal-sheet{border-radius:24px 24px 0 0}
+    .modal-head{border-bottom:1px solid var(--border-soft)}
+    .input,.select{background:var(--input-bg)!important;color:var(--text)!important;border:1px solid var(--border-soft)!important;border-radius:999px!important;padding-left:16px;padding-right:16px}
+    .textarea{background:var(--input-bg)!important;color:var(--text)!important;border:1px solid var(--border-soft)!important;border-radius:18px!important}
+    .tag-price-input{background:var(--input-bg)!important;color:var(--text)!important;border:1px solid var(--border)!important;border-radius:999px!important}
+    .input:focus,.select:focus,.textarea:focus,.tag-price-input:focus{outline:none;border-color:var(--text)!important;box-shadow:0 0 0 3px var(--accent-soft)!important}
+    .btn,.toolbar-btn,.toolbar-stale,.filter-pill,.filter-chip,.prep-chip,.layout-toggle button{border-radius:999px!important;box-shadow:none!important}
+    html[data-theme] .btn-primary,html[data-theme] .btn-grab{background-color:var(--primary-bg)!important;background-image:none!important;color:var(--primary-text)!important;border:1px solid var(--primary-bg)!important}
+    .btn-secondary,.btn-discard,.toolbar-btn,.filter-pill,.filter-chip,.capture-upload,.capture-next,.upload-scan-btn,.shelf-upload{
+      background:var(--surface-2)!important;color:var(--text)!important;border:1px solid var(--border-soft)!important;
+    }
+    .capture-barcode,.barcode-quick{background:var(--surface)!important;color:var(--text)!important;border:1px solid var(--border)!important}
+    .capture-barcode svg,.barcode-quick svg{color:var(--text)!important}
+    .toolbar-btn[aria-pressed="true"],.toolbar-btn[aria-expanded="true"],.filter-pill.active,.filter-chip.active,.prep-step-btn.active,.layout-toggle button.active{
+      background:var(--primary-bg)!important;color:var(--primary-text)!important;border:1px solid var(--primary-bg)!important;
+    }
+    .top-icon-btn{background:var(--surface)!important;color:var(--text)!important;border:1px solid var(--border)!important;border-radius:50%!important}
+    .scan-mode-actions .mode-btn{border-radius:999px!important;color:var(--text-muted)!important}
+    .scan-mode-actions .mode-btn.active{background:var(--selected-pill)!important;color:var(--text)!important;border:0!important;text-decoration:none!important}
+    /* Floating rounded bottom navigation with light gray selected pill. */
+    .tabbar{
+      left:12px!important;right:12px!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;
+      width:auto!important;max-width:680px;margin:0 auto;transform:none!important;
+      border:1px solid var(--border)!important;border-radius:999px!important;
+      background:var(--tabbar-bg)!important;box-shadow:var(--shadow)!important;
+      backdrop-filter:blur(20px) saturate(140%);-webkit-backdrop-filter:blur(20px) saturate(140%);
+      padding:6px!important;
+    }
+    .tabbar-inner{max-width:none;margin:0;gap:4px}
+    .tab-btn{border-radius:999px!important;color:var(--text-muted)!important;padding:7px 2px 6px}
+    .tab-btn.active{background:var(--selected-pill)!important;color:var(--text)!important;border:0!important}
+    .tab-badge{background:var(--primary-bg)!important;color:var(--primary-text)!important;border-color:var(--surface)!important}
+    body.keyboard-open .tabbar{transform:translateY(calc(130px + env(safe-area-inset-bottom,0px)))!important;opacity:0;pointer-events:none}
+    .bulk-bar-sticky{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+    /* Uniform capture: large neutral photo card, pill secondary controls. */
+    #view-scan .capture-primary{
+      background-color:var(--surface-2)!important;background-image:none!important;color:var(--text)!important;
+      border:1px solid var(--border-soft)!important;border-radius:20px!important;box-shadow:none!important;
+    }
+    #view-scan .capture-primary svg{color:var(--text)!important}
+    #view-scan .capture-upload,#view-scan .capture-barcode,#view-scan .capture-next{border-radius:999px!important}
+    /* Photo first listing and queue cards. */
+    .minimal-card,.queue-card-front{align-items:center;padding:10px;gap:14px}
+    .minimal-thumb{width:84px;height:84px;flex:0 0 84px;border-radius:14px;background:var(--surface-2);border:1px solid var(--border-soft)}
+    @media(max-width:420px){.minimal-thumb{width:80px;height:80px;flex-basis:80px}}
+    .grid-tile-photo{border-radius:16px;background:var(--surface-2);border:1px solid var(--border-soft)}
+    .grid-tile-title{font-size:13.5px;font-weight:650;color:var(--text)}
+    .grid-tile-price{font-size:14px;font-weight:800;color:var(--text)}
+    html[data-theme] .toast{background:var(--primary-bg)!important;color:var(--primary-text)!important;border:1px solid var(--primary-bg)!important;border-radius:999px!important}
+    .toast-action{background:var(--surface-2)!important;color:var(--text)!important;border-radius:999px!important}
+    .more-avatar{background:var(--primary-bg)!important;color:var(--primary-text)!important;border:1px solid var(--primary-bg)}
+    .theme-seg{background:var(--surface-2)!important;border:1px solid var(--border-soft)!important;border-radius:999px!important}
+    .theme-seg button[aria-pressed="true"]{background:var(--surface)!important;color:var(--text)!important;box-shadow:0 1px 5px rgba(17,17,17,.14)}
+    html[data-theme="dark"] .theme-seg button[aria-pressed="true"]{background:var(--surface-3)!important}
+    .badge,.plat-tag,.route-pill,.routing-pill,.route-badge,.channel-status-chip{background:var(--surface-2)!important;color:var(--text-dim)!important;border:1px solid var(--border-soft)!important;border-radius:999px!important}
+    .route-badge small{color:var(--text-muted)!important}
+    .prep-sticky-actions,.thumb-actions{background:var(--surface)!important;border-color:var(--border-soft)!important}
+    .skeleton{background:linear-gradient(90deg,var(--surface-2),var(--surface-3),var(--surface-2));background-size:200% 100%}
+    .brand-icon{background:var(--primary-bg)!important;color:var(--primary-text)!important;box-shadow:none!important;border-radius:50%}
+    .brand-icon svg{stroke:var(--primary-text)!important}
+    .brand-icon svg circle{fill:var(--primary-text)!important}
+    .connected-pill{background:var(--surface-2)!important;border-color:var(--border)!important;color:var(--text)!important}
+    .sync-code{background:var(--surface-2)!important;border-color:var(--border)!important;border-radius:999px}
+    .score-card.tier-skip,.score-card.tier-filler,.score-card.tier-strong,.score-card.tier-buy{background:var(--surface)!important;background-image:none!important}
 </style>
 </head>
 <body>
@@ -3473,7 +3575,7 @@
         <div class="pro-actions"><button type="button" class="btn btn-primary" id="saveTemplateBtn">Save template</button><button type="button" class="btn btn-secondary" id="cancelTemplateEditBtn" style="display:none;">Cancel edit</button></div>
       </details>
     </section>
-    <footer class="app-version" aria-label="FlipScout version">FlipScout <strong data-app-version>v43</strong></footer>
+    <footer class="app-version" aria-label="FlipScout version">FlipScout <strong data-app-version>v44</strong></footer>
   </div>
 
 
@@ -3632,7 +3734,7 @@
         }
       }
 
-      var APP_VERSION = 'v43';
+      var APP_VERSION = 'v44';
       var STORAGE_KEY = 'flipscout_state_v1';
       var CHANNEL_GROUPS = [
         { label: 'Local', channels: ['FB Marketplace', 'OfferUp', 'Craigslist', 'Local / Other'] },
@@ -5925,7 +6027,7 @@
         document.documentElement.dataset.theme = dark ? 'dark' : 'light';
         document.documentElement.dataset.themePref = pref;
         var meta = document.querySelector('meta[name="theme-color"]');
-        if (meta) meta.content = dark ? '#04101f' : '#eef5ff';
+        if (meta) meta.content = dark ? '#0a0a0a' : '#f7f7f5';
         document.querySelectorAll('[data-theme-choice]').forEach(function (b) {
           b.setAttribute('aria-pressed', String(b.getAttribute('data-theme-choice') === pref));
         });
